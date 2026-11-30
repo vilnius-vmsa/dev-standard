@@ -32,7 +32,8 @@ REKOMENDUOJAMA:
 
 Kas laikoma saugia slaptųjų raktų saugykla (`OPS-ENV-P05` taikymas):
 
-*   GitHub Environment secrets yra saugi slaptųjų raktų saugykla. Aplinkos ir runtime reikšmės (aplikacijos aplinka, slaptažodžiai, TLS) laikomos aplinkos lygiu, aplinkoje, apsaugotoje pagal `OPS-PIPE-P03`; jos nelaikomos repozitorijos ar organizacijos lygiu.
+*   GitHub Environment secrets yra saugi slaptųjų raktų saugykla. Runtime reikšmės, unikalios vienai sistemai ir jos aplinkai (aplikacijos aplinka, pvz., `.env` turinys, duomenų bazės ir kiti slaptažodžiai, projekto nuosavas TLS sertifikatas), laikomos aplinkos lygiu, aplinkoje, apsaugotoje pagal `OPS-PIPE-P03`; jos nelaikomos repozitorijos ar organizacijos lygiu.
+*   Runtime reikšmės, bendros kelioms repozitorijoms ir atnaujinamos vienoje vietoje, gali būti organizacijos secrets. Pvz., organizacijos bendras TLS sertifikatas ir jo privatus raktas (vienas domenas visoms sistemoms, `SSL_VILNIUS_LT_CERT`, `SSL_VILNIUS_LT_KEY`): jie jau prieinami visoms organizacijos repozitorijoms, tad nauja repozitorija prieigos rato neplečia. Diegimo workflow juos gauna iš kviečiančio workflow'o per `secrets: inherit`.
 *   Build metu reikalingi kredencialai, kurie nesuteikia prieigos prie aplinkų (pvz., privačių paketų skaitymo ar sinchronizacijos GitHub App raktas), gali būti repozitorijos ar organizacijos secrets, nes juos naudojantys job'ai aplinkos nedeklaruoja.
 *   Organizacijos slaptažodžių saugykla (DVLS) taip pat yra saugi saugykla ir naudojama papildomai – reikšmėms, kurios neperduodamos per CI/CD arba turi būti prieinamos žmonėms.
 *   Compose diegime reikšmės diegimo hoste gyvena tik riboto prieinamumo runtime kataloge ir į konteinerius patenka kaip sumontuoti failai, o ne per aplinkos failą ar image (`OPS-COMPOSE-P09`).

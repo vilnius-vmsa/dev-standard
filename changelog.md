@@ -28,7 +28,7 @@ Visa ši dalis yra nauja šiame leidime; žemiau aprašyta galutinė būsena.
 - **Laiko juosta:** pavyzdžiai visur naudoja UTC (`ARCH-API-P13`).
 - **Nebe `ai-reviewable`** (iš PR pakeitimų nepatikrinamos; tekstai nepakito, išskyrus perrašytą `OPS-CD-P01`): `process-level` – `OPS-ENV-P01`, `OPS-CD-P01`, `OPS-CD-R02`, `OPS-IAC-P02`, `OPS-MON-P04`, `OPS-REL-R02`; `human-reviewable` – `OPS-CI-P05`, `OPS-CD-P03`, `OPS-CD-P05`, `OPS-CD-R01`, `OPS-DEVSEC-P01`, `OPS-MON-P01`, `OPS-MON-P03`, `OPS-VER-R02`, `OPS-K8S-P04`, `OPS-REL-P01`–`P04`, `OPS-REL-R01`, `OPS-FIN-P03`.
 - `OPS-CD-P01` nebekartoja `OPS-ENV-P01`: dabar nusako CD atsekamumą ir pakartojamumą; ID nepakito. `OPS-IAC-P03` pašalinta, nes kartojo `OPS-IAC-P01`; vietoje jos – rekomendacija `OPS-IAC-R03`: vengti rankinių infrastruktūros pakeitimų, o atliktą (pvz., incidento metu) perkelti į IaC kodą.
-- 8.1 skyriuje paaiškinta, kas laikoma saugia slaptųjų raktų saugykla: GitHub Environment secrets ir papildomai organizacijos slaptažodžių saugykla (DVLS). Pataisyta `OPS-ENV-P02` nuoroda (į 3.5.3 „Aplinkos“). 2.4.1 skyriaus `stacks` reikšmių sąrašas papildytas DevOps profiliais.
+- 8.1 skyriuje paaiškinta, kas laikoma saugia slaptųjų raktų saugykla: GitHub Environment secrets ir papildomai organizacijos slaptažodžių saugykla (DVLS). Aplinkos lygiu laikomos runtime reikšmės, unikalios sistemai ir jos aplinkai; bendros kelioms repozitorijoms ir atnaujinamos vienoje vietoje (pvz., organizacijos bendras TLS sertifikatas vienam domenui) gali būti organizacijos secrets, o diegimo workflow jas gauna per `secrets: inherit`. Pataisyta `OPS-ENV-P02` nuoroda (į 3.5.3 „Aplinkos“). 2.4.1 skyriaus `stacks` reikšmių sąrašas papildytas DevOps profiliais.
 
 **Įrankiai ir review**
 
