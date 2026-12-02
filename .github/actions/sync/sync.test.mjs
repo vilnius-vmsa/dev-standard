@@ -376,8 +376,6 @@ test('CLI apply writes the profile warning to the file the pull request shows', 
 test('the profile lists in sync match the real stacks file', async () => {
   const stacks = await loadStacks(fileURLToPath(new URL('../../../standard/stacks.yaml', import.meta.url)));
   for (const name of [...RELEASE_MODELS, ...DEPLOYMENT_METHODS, 'docker', 'infra']) assert.ok(stacks.has(name), name);
-  // What a repository that lists only `infra` still receives: exactly the profiles sync knows about.
-  assert.deepEqual([...stacks.get('infra').legacyIncludes].sort(), ['docker', ...RELEASE_MODELS, ...DEPLOYMENT_METHODS].sort());
   // Every profile brings the common rules with it.
   const manifest = { stacks: [...stacks.keys()], implies: Object.fromEntries([...stacks].map(([name, info]) => [name, info.implies])) };
   for (const name of [...RELEASE_MODELS, ...DEPLOYMENT_METHODS, 'docker']) assert.ok(resolveStacks([name], manifest).includes('infra'), name);

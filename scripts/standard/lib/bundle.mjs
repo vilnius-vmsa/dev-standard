@@ -23,7 +23,7 @@ function ruleSections(rules, siteUrl) {
   return lines;
 }
 
-function instructionsFile(stack, info, rules, version, siteUrl, reviewMethod) {
+function instructionsFile(stack, info, rules, version, siteUrl, reviewMethod, notes) {
   return [
     '---',
     `applyTo: "${info.applyTo}"`,
@@ -38,6 +38,7 @@ function instructionsFile(stack, info, rules, version, siteUrl, reviewMethod) {
     ...(stack === 'all'
       ? [reviewMethod.trimEnd(), '']
       : ['Review method and severity labels: see `dev-standard-all.instructions.md`.', '']),
+    ...(notes ? [notes.trimEnd(), ''] : []),
     ...(info.implies?.length
       ? [`This stack builds on ${info.implies.join(', ')}: also follow ${info.implies.map((s) => `\`dev-standard-${s}.instructions.md\``).join(', ')}.`, '']
       : []),
@@ -58,7 +59,9 @@ When a change affects what the documentation describes, or when asked to write o
 
 // `skills`: the skills in standard/skills, name → (path inside the skill → content), copied unchanged.
 // `prTemplate`: .github/pull_request_template.md, copied unchanged; sync installs it where a repository has none.
-export function buildBundle({ rules, english, stacks, version, siteUrl, reviewMethod, skills = new Map(), prTemplate }) {
+// `reviewNotes`: stack → review notes (standard/review-notes/<stack>.md), put at the top of that stack's file only,
+// so a review reads them only when it changes a file the stack covers.
+export function buildBundle({ rules, english, stacks, version, siteUrl, reviewMethod, skills = new Map(), prTemplate, reviewNotes = new Map() }) {
   const reviewable = rules
     .filter((r) => r.check === 'ai-reviewable')
     .map((r) => {
@@ -70,7 +73,7 @@ export function buildBundle({ rules, english, stacks, version, siteUrl, reviewMe
   const files = new Map();
   for (const [stack, info] of stacks) {
     const stackRules = reviewable.filter((r) => r.stacks.includes(stack));
-    files.set(`instructions/dev-standard-${stack}.instructions.md`, instructionsFile(stack, info, stackRules, version, siteUrl, reviewMethod));
+    files.set(`instructions/dev-standard-${stack}.instructions.md`, instructionsFile(stack, info, stackRules, version, siteUrl, reviewMethod, reviewNotes.get(stack)));
   }
   for (const [name, skillFiles] of skills) {
     for (const [rel, content] of skillFiles) files.set(`skills/${name}/${rel}`, content);

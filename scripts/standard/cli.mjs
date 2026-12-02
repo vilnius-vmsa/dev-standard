@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { access, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildBundle } from './lib/bundle.mjs';
 import { acceptEntries, applyDrafts, checkEnglish, parseEnglish, stringifyEnglish } from './lib/english.mjs';
-import { loadPages, loadSectionNumbers, siteLinkErrors } from './lib/references.mjs';
+import { checkReferences, loadPages, loadSectionNumbers, siteLinkErrors } from './lib/references.mjs';
 import { loadRules } from './lib/rules.mjs';
 import { buildSiteData } from './lib/site-data.mjs';
 import { loadSkillFiles, mergeSkillFiles } from './lib/skill-files.mjs';
@@ -20,6 +20,8 @@ const EN_FILE = path.join(ROOT, 'standard/rules.en.yaml');
 // Also the dev-standard skill's review-method.md; its references are checked with the skill.
 const REVIEW_METHOD_FILE = path.join(ROOT, 'standard/skills/dev-standard/review-method.md');
 const SKILLS_DIR = path.join(ROOT, 'standard/skills');
+// <stack>.md: review notes the release puts at the top of that stack's instructions file only.
+const REVIEW_NOTES_DIR = path.join(ROOT, 'standard/review-notes');
 // Ships in the bundle; sync copies it into repositories that have no PR template.
 const PR_TEMPLATE_FILE = path.join(ROOT, '.github/pull_request_template.md');
 const SITE_DATA_FILE = path.join(ROOT, 'src/data/rules.generated.json');
@@ -50,8 +52,8 @@ async function loadEnglish() {
   return parseEnglish(await readFile(EN_FILE, 'utf8'));
 }
 
-/** Skills (copied into the bundle unchanged), plus template blocks marked in docs, and their problems. */
-async function loadHandwrittenSkills(rules) {
+/** Skills (copied into the bundle unchanged), plus template blocks marked in docs, review notes, and their problems. */
+async function loadHandwrittenSkills(rules, stacks) {
   const skills = await loadSkills(SKILLS_DIR);
   const marked = await loadSkillFiles(DOCS_DIR);
   const mergeErrors = [...marked.errors, ...mergeSkillFiles(skills, marked.files)].map((e) => `docs/${e}`);
@@ -64,7 +66,15 @@ async function loadHandwrittenSkills(rules) {
   const errors = [...skills].flatMap(([name, files]) => checkSkill(name, files, known).map((e) => `standard/skills/${e}`));
   const prTemplate = await readFile(PR_TEMPLATE_FILE, 'utf8');
   errors.push(...prTemplateErrors(prTemplate, known).map((e) => `.github/pull_request_template.md: ${e}`));
-  return { skills, prTemplate, errors: [...mergeErrors, ...errors] };
+  const reviewNotes = new Map();
+  for (const file of (await readdir(REVIEW_NOTES_DIR)).filter((f) => f.endsWith('.md'))) {
+    const stack = file.slice(0, -'.md'.length);
+    const text = await readFile(path.join(REVIEW_NOTES_DIR, file), 'utf8');
+    if (!stacks.has(stack)) errors.push(`standard/review-notes/${file}: no stack "${stack}" in standard/stacks.yaml`);
+    errors.push(...checkReferences(text, known).map((e) => `standard/review-notes/${file}: ${e}`));
+    reviewNotes.set(stack, text);
+  }
+  return { skills, prTemplate, reviewNotes, errors: [...mergeErrors, ...errors] };
 }
 
 // Consuming repositories get the template as is, so links into the standard must be absolute site URLs.
@@ -85,10 +95,10 @@ function translatorFromArgs() {
 
 const commands = {
   async validate() {
-    const { rules, errors } = await loadDocs();
+    const { rules, stacks, errors } = await loadDocs();
     const english = flag('docs-only') ? null : await loadEnglish();
     if (english) errors.push(...checkEnglish(rules, english, { strict: flag('strict') }));
-    const { skills, errors: skillErrors } = await loadHandwrittenSkills(rules);
+    const { skills, errors: skillErrors } = await loadHandwrittenSkills(rules, stacks);
     errors.push(...skillErrors);
     if (errors.length) fail(errors);
     const reviewable = rules.filter((r) => r.check === 'ai-reviewable').length;
@@ -113,11 +123,11 @@ const commands = {
     const english = (await loadEnglish()) ?? {};
     // --allow-drafts is for local previews only; releases must use reviewed English.
     errors.push(...checkEnglish(rules, english, { strict: !flag('allow-drafts') }));
-    const { skills, prTemplate, errors: skillErrors } = await loadHandwrittenSkills(rules);
+    const { skills, prTemplate, reviewNotes, errors: skillErrors } = await loadHandwrittenSkills(rules, stacks);
     errors.push(...skillErrors);
     if (errors.length) fail(errors);
 
-    const files = buildBundle({ rules, english, stacks, version, siteUrl: SITE_URL, reviewMethod: await readFile(REVIEW_METHOD_FILE, 'utf8'), skills, prTemplate });
+    const files = buildBundle({ rules, english, stacks, version, siteUrl: SITE_URL, reviewMethod: await readFile(REVIEW_METHOD_FILE, 'utf8'), skills, prTemplate, reviewNotes });
     for (const [relPath, content] of files) {
       const target = path.resolve(ROOT, out, relPath);
       await mkdir(path.dirname(target), { recursive: true });

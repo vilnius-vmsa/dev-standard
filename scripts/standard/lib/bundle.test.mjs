@@ -134,6 +134,18 @@ test('the manifest carries legacyIncludes only when a stack defines it', () => {
   assert.deepEqual(manifest.implies, { docker: ['infra'] });
 });
 
+test('review notes go into their own stack file only', () => {
+  const files = buildBundle({
+    rules: RULES, english: EN, stacks: STACKS, version: 'v1', siteUrl: SITE, reviewMethod: METHOD,
+    reviewNotes: new Map([['php', '## Reviewing PHP\n\nCheck the extra thing.\n']]),
+  });
+  const php = files.get('instructions/dev-standard-php.instructions.md');
+  assert.ok(php.indexOf('## Reviewing PHP\n\nCheck the extra thing.\n') < php.indexOf('## MUST'));
+  for (const stack of ['all', 'laravel', 'mobile']) {
+    assert.ok(!files.get(`instructions/dev-standard-${stack}.instructions.md`).includes('Reviewing PHP'), stack);
+  }
+});
+
 test('skills are copied unchanged and listed in the manifest', () => {
   const files = build();
   assert.equal(files.get('skills/dev-standard/SKILL.md'), CORE_SKILL.get('SKILL.md'));
