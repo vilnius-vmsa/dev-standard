@@ -140,7 +140,9 @@ test('review notes go into their own stack file only', () => {
     reviewNotes: new Map([['php', '## Reviewing PHP\n\nCheck the extra thing.\n']]),
   });
   const php = files.get('instructions/dev-standard-php.instructions.md');
-  assert.ok(php.indexOf('## Reviewing PHP\n\nCheck the extra thing.\n') < php.indexOf('## MUST'));
+  const notes = php.indexOf('## Reviewing PHP\n\nCheck the extra thing.\n');
+  assert.notEqual(notes, -1, 'the php file carries its notes');
+  assert.ok(notes < php.indexOf('## MUST'), 'the notes come before the rules');
   for (const stack of ['all', 'laravel', 'mobile']) {
     assert.ok(!files.get(`instructions/dev-standard-${stack}.instructions.md`).includes('Reviewing PHP'), stack);
   }
