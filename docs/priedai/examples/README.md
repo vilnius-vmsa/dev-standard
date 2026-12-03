@@ -18,8 +18,8 @@ Pavyzdžiai sugrupuoti pagal tai, kurį metodą projektas pasirinko (`.dev-stand
 |---|---|---|
 | `github-actions/common/` | Workflow'ai ir `.github` failai, vienodi visiems metodams: kokybės vartas, housekeeping, dokumentacijos patikra, sync, Dependabot | `infra` |
 | `github-actions/branch-based/` | Git modelis `stage` → staging, `main` → production | `flow-branch` |
-| `github-actions/tag-based/` | Git modelis su apsaugotu `vX.Y.Z` tag'u | `flow-tag` |
-| `github-actions/single-slot/` | `cd.deploy` ir `ops.start-database` vienam slotui | `compose` |
+| `github-actions/tag-based/` | Git modelis su apsaugotu `vX.Y.Z` tag'u, su savo `cd.deploy` (single-slot topologija) | `flow-tag` |
+| `github-actions/single-slot/` | `cd.deploy` (branch-based modeliui) ir `ops.start-database` vienam slotui | `compose` |
 | `github-actions/blue-green/` | `cd.deploy` ir `ops.start-database` su blue-green slotais (branch-based modeliui) | `compose-blue-green` |
 | `docker/common/` | Dockerfile, Nginx ir PHP-FPM konfigūracija, observability, development Compose | `docker`, `compose` |
 | `docker/single-slot/` | Production Compose vienam slotui ir TLS listeneris | `compose` |
@@ -27,7 +27,7 @@ Pavyzdžiai sugrupuoti pagal tai, kurį metodą projektas pasirinko (`.dev-stand
 | `scripts/` | Workflow'ų ir operatorių vykdomi skriptai: smoke vartas (`ci/`), runtime secrets paruošimas (`deploy/`) | `compose` |
 | `instructions/` | Projekto vietinių taisyklių ir išimčių pavyzdys | visi |
 
-Pavyzdžių failuose komentarų nėra, išskyrus pirmą eilutę, kuri nurodo, kur failą kopijuoti; kodėl kas nors padaryta būtent taip, aiškina [H priedas](../devops-ci-cd-modeliai.md). Projekte failai dedami į H.1 priede aprašytas vietas (`.github/workflows/`, `docker/`, `scripts/`, šaknis), ne į šiuos pakatalogius. `single-slot/` ir `blue-green/` failai turi tuos pačius vardus (`cd.deploy.yml`, `ops.start-database.yml`, `docker-compose.production.yml`, `docker-compose.ci-smoke.override.yml`): projektas ima vieną variantą, todėl `ci.build` abiem vienodas, o smoke skriptas topologiją atpažįsta iš Compose failo. Blue-green pavyzdys skirtas branch-based modeliui: tag-based `ci.release` perduoda `release_tag`, kurį priima tik single-slot `cd.deploy`. Blue-green projektas papildomai tik prideda `force_recreate_balancer` įvestį `ops.deploy` faile.
+Pavyzdžių failuose komentarų nėra, išskyrus pirmą eilutę, kuri nurodo, kur failą kopijuoti; kodėl kas nors padaryta būtent taip, aiškina [H priedas](../devops-ci-cd-modeliai.md). Projekte failai dedami į H.1 priede aprašytas vietas (`.github/workflows/`, `docker/`, `scripts/`, šaknis), ne į šiuos pakatalogius. `single-slot/` ir `blue-green/` failai turi tuos pačius vardus (`cd.deploy.yml`, `ops.start-database.yml`, `docker-compose.production.yml`, `docker-compose.ci-smoke.override.yml`): projektas ima vieną variantą, todėl `ci.build` abiem vienodas, o smoke skriptas topologiją atpažįsta iš Compose failo. Abu `cd.deploy` skirti branch-based modeliui: tag-based projektas `cd.deploy.yml` ima iš `tag-based/`, nes tik jis priima `release_tag` ir tikrina, iš kurio ref kviečiamas (`OPS-TAG-P07`). Blue-green projektas papildomai tik prideda `force_recreate_balancer` įvestį `ops.deploy` faile.
 
 ## Docker
 
@@ -55,7 +55,8 @@ Pavyzdžių failuose komentarų nėra, išskyrus pirmą eilutę, kuri nurodo, ku
 * [Dev standard sinchronizacija](github-actions/common/dev-standard-sync.yml.example)
 * [Vietinės taisyklės ir išdėstymo išimtis](instructions/dev-standard-local.instructions.md.example) – `OPS-REPO-P02` išimties pavyzdys projektui, kurio Docker ir diegimo failai laikomi ne sutartose vietose
 * [Branch-based build ir deploy](github-actions/branch-based/ci.build.yml.example)
-* [Single-slot reusable deploy](github-actions/single-slot/cd.deploy.yml.example) – naudojamas abiejų Git modelių
+* [Single-slot reusable deploy](github-actions/single-slot/cd.deploy.yml.example) – branch-based modeliui
+* [Tag-based reusable deploy](github-actions/tag-based/cd.deploy.yml.example) – single-slot topologija; prieš diegimą atskiru job'u tikrina, kas ir iš kurio ref kviečia (`OPS-TAG-P07`)
 * [Optional blue-green reusable deploy](github-actions/blue-green/cd.deploy.yml.example)
 * [Branch-based operator redeploy](github-actions/branch-based/ops.deploy.yml.example)
 * [Tag-based production release-tag redeploy](github-actions/tag-based/ops.deploy.yml.example)

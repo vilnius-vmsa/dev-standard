@@ -58,7 +58,7 @@ application/
 │       ├── ci.pipeline.yml      # iš branch-based/ arba tag-based/ pavyzdžio
 │       ├── ci.build.yml         # iš branch-based/ arba tag-based/ pavyzdžio
 │       ├── ci.release.yml       # tik tag-based
-│       ├── cd.deploy.yml        # iš single-slot/ ARBA blue-green/ pavyzdžio (vienas failas)
+│       ├── cd.deploy.yml        # branch-based – iš single-slot/ ARBA blue-green/, tag-based – iš tag-based/ (vienas failas)
 │       ├── ops.deploy.yml       # iš branch-based/ arba tag-based/ pavyzdžio
 │       ├── ops.start-database.yml  # iš single-slot/ ARBA blue-green/ pavyzdžio
 │       ├── ops.scheduled-scan.yml  # iš branch-based/ arba tag-based/ pavyzdžio
@@ -96,7 +96,7 @@ application/
 
 Šie katalogai privalomi (`OPS-REPO-P02`): automatinis review DevOps taisykles taiko pagal failų kelius, todėl kitur padėtas Dockerfile, manifestas ar skriptas liktų nepatikrintas. `docker/` laikomi tik tai image ar vienam servisui priklausantys skriptai (pvz., `entrypoint.sh`); skriptai, kuriuos vykdo workflow'ai, Git hook'ai ar operatoriai (patikros, release, diegimas, secrets paruošimas), laikomi `scripts/`. Jei projektui reikia kitos vietos, išimtis su keliais ir priežastimi įrašoma į `.github/instructions/dev-standard-local.instructions.md` ([pavyzdys](examples/instructions/dev-standard-local.instructions.md.example)).
 
-Blue-green projektas naudoja tuos pačius failų vardus kaip single-slot: `cd.deploy.yml` ir `docker-compose.production.yml` kopijuojami iš `blue-green/` pavyzdžių vietoj single-slot variantų. Tas pats galioja `ops.start-database.yml`. Todėl `ci.build` ir smoke skriptas abiem variantams vienodi (smoke skriptas topologiją atpažįsta iš Compose failo); blue-green projektui lieka vienas pakeitimas – `ops.deploy` pridėti neprivalomą `force_recreate_balancer` įvestį. Blue-green pavyzdys skirtas branch-based modeliui: tag-based `ci.release` ir `ops.deploy` perduoda `release_tag`, kurį priima tik single-slot `cd.deploy` (`OPS-TAG-P07`), todėl tag-based projektas, pasirinkęs blue-green, šią įvestį ir jos patikras perkelia į savo `cd.deploy`.
+Blue-green projektas naudoja tuos pačius failų vardus kaip single-slot: `cd.deploy.yml` ir `docker-compose.production.yml` kopijuojami iš `blue-green/` pavyzdžių vietoj single-slot variantų. Tas pats galioja `ops.start-database.yml`. Todėl `ci.build` ir smoke skriptas abiem variantams vienodi (smoke skriptas topologiją atpažįsta iš Compose failo); blue-green projektui lieka vienas pakeitimas – `ops.deploy` pridėti neprivalomą `force_recreate_balancer` įvestį. Single-slot ir blue-green `cd.deploy` skirti branch-based modeliui. Tag-based projektas `cd.deploy.yml` ima iš `tag-based/` pavyzdžio (single-slot topologija): tik jis priima `release_tag` ir atskiru job'u, dar prieš diegimą, tikrina kvietėją (`OPS-TAG-P07`). Tag-based projektas, pasirinkęs blue-green, šį job'ą ir attestation šaltinio filtrus perkelia į blue-green `cd.deploy`.
 
 Aktyvios darbo eigos laikomos `.github/workflows/`, o pavyzdžiai ir reusable workflow šablonai – atskiroje dokumentuotoje vietoje. Produkcinė Compose konfigūracija turi būti checkout'inama iš to paties patikrinto source SHA, kuris perduodamas deploy'ui, ir vykdoma iš workflow workspace. Tai nėra aplikacijos build'as: Compose gali būti checkout'e, tačiau production servisai visada naudoja nekintamus image digest'us ir runtime secrets.
 
@@ -413,6 +413,10 @@ rekomenduojamas helperio šaltinis, kurį projekte galima nukopijuoti kaip
 `scripts/deploy/prepare-runtime-secrets.sh`. Failo kelias ir vardas nėra norminis
 reikalavimas: galima naudoti secret managerį ar kitą operatoriaus įrankį, jei
 jis išlaiko tą pačią įėjimų, atominių išėjimų ir neprintinamų reikšmių sutartį.
+Tag-based `CD: Deploy` helperį vykdo iš diegiamos revizijos, todėl jo ieško ir
+ankstesnėje vietoje `docker/scripts/`: kitaip `Ops: Deploy` negalėtų
+grąžinti versijos, išleistos prieš helperio perkėlimą (rollback). Projektas,
+kuriame helperis niekada nebuvo `docker/scripts/`, antro kelio nelaiko.
 `RUNTIME_ENV` turinys Compose'ui tiesiogiai per `--env-file` neperduodamas: Compose interpoliacijai naudojamas tik helperio sugeneruotas `compose.env`.
 
 ## H.4. GitHub Actions atsakomybės
@@ -890,7 +894,7 @@ Tag workflow turi:
 2. išspręsti tag į konkretų commit ir patikrinti, kad ref yra tikras `refs/tags/...`, o ne taip pavadintas branch'as;
 3. pagal `sha-<source SHA>` tag'ą surasti digest'us ir patikrinti jų „staging-verified“ attestation, kurią `ci.build` pasirašo tik po sėkmingo staging deploy ir readiness patikros; be jos promotion nevyksta;
 4. production deploy vykdyti per apsaugotą GitHub Environment, kuris leidžia diegti tik iš apsaugotų tag'ų; „Required reviewers“ jame rekomenduojami, bet neprivalomi;
-5. production deploy kviesti iš `main` kopijos (`<org>/<repo>/.github/workflows/cd.deploy.yml@main`), o ne iš tag'o (`./`), su įvestimi `release_tag`; single-slot `cd.deploy` tada `release_workflow` priima tik iš savo sąrašo (`ci.build.yml` arba `ci.release.yml`), build attestation – tik iš `refs/heads/main`, o release attestation – tik iš `refs/tags/<tag>` ties `source_sha` (`OPS-TAG-P07`);
+5. production deploy kviesti iš `main` kopijos (`<org>/<repo>/.github/workflows/cd.deploy.yml@main`), o ne iš tag'o (`./`), su įvestimi `release_tag`; tag-based `cd.deploy` (`tag-based/` pavyzdys) atskiru job'u prieš diegimą priima tik staging candidate iš `main` su `ci.build.yml` arba production release su `ci.release.yml` ir `release_tag`, kviečiamą iš `main` ar to paties tag'o; build attestation tikrina tik iš `refs/heads/main`, o release attestation – tik iš `refs/tags/<tag>` ties `source_sha`. Kitaip tag'o kodas galėtų nurodyti `ci.build.yml` be `release_tag` ir taip išjungti abu šaltinio filtrus (`OPS-TAG-P07`);
 6. promotion metu naudoti tą patį digest, o ne rebuild'inti source iš tag'o;
 7. įrašyti versiją, commit SHA, image digest'us, migracijas ir rollback veiksmus į release notes – pavyzdyje `ci.release` tai sugeneruoja pats kaip „Deployment record“ (naujos migracijos nuo ankstesnio tag'o, atskirai – pakeistos, ištrintos ar pervadintos jau išleistos migracijos, ir ankstesnė versija rollback'ui) ir prideda prie GitHub Release;
 8. neleisti perrašyti jau paskelbto version tag ir naudoti `latest` kaip vienintelio rollback identifikatoriaus.
