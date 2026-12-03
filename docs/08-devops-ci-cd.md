@@ -19,7 +19,7 @@ PRIVALOMA:
 <!-- OPS-ENV-P04 | process-level -->
 *   Aplinkų būsena turi būti valdoma deklaratyviai, o ne per neversijuojamus rankinius pakeitimus.
 <!-- OPS-ENV-P05 | ai-reviewable | stacks=infra | enforced-by=ai -->
-*   Slaptos reikšmės turi būti gaunamos iš saugios slaptųjų raktų saugyklos; jos negali būti laikomos repozitorijoje, build loguose ar pipeline artefaktuose.
+*   Slaptos reikšmės turi būti gaunamos iš saugios slaptųjų raktų saugyklos, pvz., GitHub Environment secrets ar organizacijos slaptažodžių saugyklos (DVLS). Slaptos aplinkos ir runtime reikšmės laikomos aplinkos lygiu; repozitorijos ar organizacijos lygio secrets leidžiami tik build metu reikalingiems kredencialams, kurie nesuteikia prieigos prie aplinkų. Slaptos reikšmės negali būti laikomos repozitorijos failuose, `.env` pavyzdžiuose su tikromis reikšmėmis, build argumentuose, workflow kintamuosiuose (`vars`), build loguose ar pipeline artefaktuose.
 
 REKOMENDUOJAMA:
 
@@ -30,13 +30,12 @@ REKOMENDUOJAMA:
 <!-- OPS-ENV-R03 | human-reviewable -->
 *   Išskirtinius aplinkų skirtumus laikyti minimalius ir aiškiai aprašytus.
 
-Kas laikoma saugia slaptųjų raktų saugykla (`OPS-ENV-P05` taikymas):
+`OPS-ENV-P05` taikymas:
 
-*   GitHub Environment secrets yra saugi slaptųjų raktų saugykla. Aplinkos ir runtime reikšmės (aplikacijos aplinka, slaptažodžiai, TLS) laikomos aplinkos lygiu, aplinkoje, apsaugotoje pagal `OPS-PIPE-P03`; jos nelaikomos repozitorijos ar organizacijos lygiu.
-*   Build metu reikalingi kredencialai, kurie nesuteikia prieigos prie aplinkų (pvz., privačių paketų skaitymo ar sinchronizacijos GitHub App raktas), gali būti repozitorijos ar organizacijos secrets, nes juos naudojantys job'ai aplinkos nedeklaruoja.
-*   Organizacijos slaptažodžių saugykla (DVLS) taip pat yra saugi saugykla ir naudojama papildomai – reikšmėms, kurios neperduodamos per CI/CD arba turi būti prieinamos žmonėms.
+*   Aplinkos ir runtime reikšmės – pvz., aplikacijos aplinka, slaptažodžiai, TLS – laikomos aplinkoje, apsaugotoje pagal `OPS-PIPE-P03`.
+*   Build metu reikalingi kredencialai, nesuteikiantys prieigos prie aplinkų, – pvz., privačių paketų skaitymo ar sinchronizacijos GitHub App raktas – gali būti repozitorijos ar organizacijos lygio, nes juos naudojantys job'ai aplinkos nedeklaruoja.
+*   Organizacijos slaptažodžių saugykla (DVLS) naudojama reikšmėms, kurios neperduodamos per CI/CD arba turi būti prieinamos žmonėms.
 *   Compose diegime reikšmės diegimo hoste gyvena tik riboto prieinamumo runtime kataloge ir į konteinerius patenka kaip sumontuoti failai, o ne per aplinkos failą ar image (`OPS-COMPOSE-P09`).
-*   Repozitorijos failai, `.env` pavyzdžiai su tikromis reikšmėmis, build argumentai, workflow kintamieji (`vars`), logai ir artefaktai saugykla nelaikomi.
 
 > Susiję skyriai: [3.5 Konfigūracija, slaptieji raktai ir aplinkos](03-architektura.md#35-konfigūracija-slaptieji-raktai-ir-aplinkos) · [3.6 Patikimumas ir atsparumas](03-architektura.md#36-patikimumas-ir-atsparumas) · [3.7 Stebėsena ir diagnostika](03-architektura.md#37-stebėsena-ir-diagnostika)
 
@@ -270,7 +269,7 @@ Pasirinkimas deklaruojamas `.dev-standard/config.json` stack'ais (`OPS-PIPE-P07`
 | `compose-blue-green` | Compose su blue-green slotais (apima `compose`) | 8.13.2 |
 | `k8s` | Diegimas į Kubernetes (apima `docker`) | 8.14 |
 
-Projektas renkasi vieną Git modelį ir vieną diegimo būdą. Ką daryti, kai technologijai profilio nėra, aprašo [8.15](#815-neaprašytos-technologijos). Pereinamuoju laikotarpiu projektas, kurio `config.json` turi `infra` ir nė vieno profilio, gauna visų profilių taisykles ir sync įspėjimą pasirinkti profilį. Pasirinkus bent vieną profilį, įdiegiami tik pasirinktieji; jei tada trūksta Git modelio ar diegimo būdo, sync apie tai įspėja.
+Projektas renkasi vieną Git modelį ir vieną diegimo būdą. Ką daryti, kai technologijai profilio nėra, aprašo [8.15](#815-neaprašytos-technologijos). Įdiegiamos tik pasirinktų profilių taisyklės; jei `config.json` trūksta Git modelio ar diegimo būdo, sync apie tai įspėja.
 
 Abiem Git leidimo modeliams privalomi nekintami artefaktai, atsekamumas iki commit, rollback planas ir deploy sėkmė, patvirtinta faktiniu readiness patikrinimu. Šiame skyriuje ir H priede „health patikra“ po deploy visada reiškia šį readiness vartą, o ne liveness.
 

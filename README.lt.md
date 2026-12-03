@@ -76,8 +76,10 @@ Kai pridedate ar keičiate `ai-reviewable` reikalavimą:
 
 Kaip DI peržiūros įrankiai turi atlikti peržiūrą (svarbos žymos, pastabų formatas, santrauka), aprašyta vieną kartą
 faile `standard/skills/dev-standard/review-method.md`. Leidimo metu šis tekstas įdedamas į
-`dev-standard-all.instructions.md` pradžią, o `dev-standard` skill jį pateikia kaip failą šalia `SKILL.md`, todėl Copilot PR peržiūra ir vietiniai DI agentai naudoja tą patį formatą. `rules:validate`
-nepraeina, jei jame nurodytas neegzistuojantis reikalavimo ID ar skyriaus numeris.
+`dev-standard-all.instructions.md` pradžią, o `dev-standard` skill jį pateikia kaip failą šalia `SKILL.md`, todėl Copilot PR peržiūra ir vietiniai DI agentai naudoja tą patį formatą. Peržiūros pastabos, svarbios tik
+vieno stack'o failams (DevOps profilių patikros), yra `standard/review-notes/<stack>.md`; leidimo metu kiekviena
+įdedama į to stack'o instrukcijų failo pradžią, todėl peržiūra jas skaito tik tada, kai pakeitimas paliečia tuos failus.
+`rules:validate` nepraeina, jei kuriame nors iš jų nurodytas neegzistuojantis reikalavimo ID ar skyriaus numeris.
 
 Prie kiekvieno leidimo pridedamas `dev-standard-agent-bundle.zip` (Copilot instrukcijų failai, `dev-standard` ir
 `dev-standard-docs` skill, `AGENTS.md` fragmentas, `rules.json`). Angliškas reikalavimų sąrašas svetainėje – `/rules`.
