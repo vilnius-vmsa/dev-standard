@@ -318,7 +318,7 @@ Redeploy ir secret rotacijos taisyklės (`OPS-FLOW-P05`, `OPS-FLOW-P07`) galioja
 Rekomenduojama branch-based seka (pavyzdinė realizacija; konkretūs workflow pavadinimai ir komandos nėra privalomos taisyklės):
 
 ```text
-feature/* → PR → CI quality gate
+feat/*, fix/*, … → PR → CI quality gate
 merge stage → CI quality gate → build/scan/SBOM/attest/verify/smoke → immutable source tag → deploy + health staging → promote staging tag
 merge main  → CI quality gate → build/scan/SBOM/attest/verify/smoke → immutable source tag → deploy + health production → promote production tag
 successful production deployment → optional main-to-stage sync PR

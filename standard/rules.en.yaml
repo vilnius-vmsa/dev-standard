@@ -932,8 +932,8 @@ CODE-VCS-P06:
   text: Projects use a clear, documented branching strategy applied the same way by the whole team.
   source_hash: c895b6739cbc
 CODE-VCS-P07:
-  text: Branch names follow the format `<type>/ticket-<ticket id>-<short description>`, where `<type>` is a Conventional Commits type (`feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `ci`, `build`, `perf`, `style`; see CODE-VCS-P16) or one of the long forms `feature`, `bugfix`, `hotfix`, `release`; for example `feature/ticket-123456-add-2fa` or `feat/ticket-123456-add-2fa`.
-  source_hash: 73ef38c1bcd9
+  text: Branch names follow the format `<type>/ticket-<ticket id>-<short description>`, where `<type>` is a Conventional Commits type (`feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `ci`, `build`, `perf`, `style`; see CODE-VCS-P17), or `hotfix` for a critical fix and `release` for release preparation; for example `feat/ticket-123456-add-2fa`. Other forms such as `feature` or `bugfix` are not used.
+  source_hash: 0d5e4d868b4f
 CODE-VCS-P09:
   text: Changes to these branches are made only through a PR or MR.
   source_hash: 926c41d1ef82
@@ -1001,8 +1001,8 @@ CODE-VCS-R02:
   text: The repository model is documented so it is clear where application code, infrastructure code and shared libraries live.
   source_hash: 017b1fbbcd27
 CODE-VCS-R04:
-  text: With GitFlow using staging and dev branches, changes flow feature/* → dev → staging → main, and hotfix/* → main and back to dev or staging where applicable.
-  source_hash: 189e2dec6483
+  text: With GitFlow using staging and dev branches, changes flow from work branches → dev → staging → main, and hotfix/* → main and back to dev or staging where applicable.
+  source_hash: 280af1e6809f
 CODE-VCS-R05a:
   text: release/* branches are used to prepare a release when the project has that stage.
   source_hash: 4a7abff697b2
