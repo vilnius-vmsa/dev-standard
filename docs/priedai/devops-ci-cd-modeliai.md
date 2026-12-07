@@ -91,6 +91,7 @@ application/
 ├── docker-compose.ci-smoke.override.yml   # iš single-slot/ ARBA blue-green/ pavyzdžio
 ├── docker-compose.observability.yml
 ├── .dockerignore                # iš dockerignore.example; apima ir lokalų docker/secrets
+├── .trivyignore                 # tik kai priimtas image radinys (OPS-DOCKER-P04)
 └── application source, lock files and tests
 ```
 
