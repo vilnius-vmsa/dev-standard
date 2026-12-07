@@ -788,7 +788,7 @@ Pavyzdžių failuose komentarų nėra, todėl čia surašyta, kodėl kai kurios 
 Šis modelis tinka, kai `stage` yra nuolatinė staging aplinka, `main` – produkcijos šaltinis, o komanda tą pačią dieną leidžia daug pakeitimų. Pritaikomas workflow pavyzdys: [branch-based/ci.build.yml.example](examples/github-actions/branch-based/ci.build.yml.example).
 
 ```text
-feature/*
+feat/*, fix/*, …
    │ PR
    ▼
 stage ── CI: Pipeline ── CI: Build (build/scan/SBOM/attest/verify/smoke → immutable source tag) ── CD: Deploy + health ── promote staging tag

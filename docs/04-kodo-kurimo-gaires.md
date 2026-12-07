@@ -270,31 +270,29 @@ PRIVALOMA:
 
     `<type>/ticket-<ticket id>-<short description>`
 
-    `<type>` – vienas iš Conventional Commits tipų (`feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `ci`, `build`, `perf`, `style`; žr. CODE-VCS-P16) arba ilgųjų formų `feature`, `bugfix`, `hotfix`, `release`.
+    `<type>` – vienas iš Conventional Commits tipų (`feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `ci`, `build`, `perf`, `style`; žr. CODE-VCS-P17), o kritiniam pataisymui ir leidimo paruošimui – `hotfix` ir `release`. Kitos formos (pvz., `feature`, `bugfix`) nenaudojamos.
 
-    Pavyzdžiai:
-
-    feature/ticket-123456-add-2fa
+    Pavyzdys:
 
     feat/ticket-123456-add-2fa
 
 *   Turi būti aiškiai apibrėžtos bent šios šakų paskirtys:
     *   main – stabilus, išleistas kodas (privaloma visoms strategijoms)
-    *   feature/\* – atskiroms funkcijoms ar uždaviniams
+    *   darbo šakos (`feat/*`, `fix/*` ir kiti Conventional Commits tipai) – atskiroms funkcijoms ar uždaviniams
     *   hotfix/\* – kritiniams pataisymams
 *   Tiesioginiai push’ai į apsaugotas šakas (bent main) turi būti draudžiami.
-*   Feature ir hotfix šakos turi būti trumpalaikės ir šalinamos po sujungimo.
+*   Darbo ir hotfix šakos turi būti trumpalaikės ir šalinamos po sujungimo.
 
 REKOMENDUOJAMA:
 
 <!-- CODE-VCS-R03 | human-reviewable -->
 *   Šakų strategiją pasirinkti pagal projekto sudėtingumą ir komandos dydį. Galimi modeliai:
-    *   **GitHub Flow** (main + feature/\*) – tinka mažesnėms komandoms ir projektams su nuolatiniu diegimu (continuous deployment). Pakeitimai iš feature šakų jungiami tiesiai į main.
-    *   **GitFlow** (main + dev + staging + feature/\* + release/\*) – tinka didesnėms komandoms, projektams su keliais lygiagrečiais leidimais ar reguliuojamais priėmimo etapais (UAT).
+    *   **GitHub Flow** (main + darbo šakos) – tinka mažesnėms komandoms ir projektams su nuolatiniu diegimu (continuous deployment). Pakeitimai iš darbo šakų jungiami tiesiai į main.
+    *   **GitFlow** (main + dev + staging + darbo šakos + release/\*) – tinka didesnėms komandoms, projektams su keliais lygiagrečiais leidimais ar reguliuojamais priėmimo etapais (UAT).
     *   Kiti modeliai (trunk-based development, release branching) leidžiami, jei dokumentuoti ir suderinti komandoje.
 <!-- CODE-VCS-R04 | ai-reviewable | stacks=all | enforced-by=ai -->
 *   Jei naudojamas GitFlow modelis su staging ir dev šakomis, rekomenduojamas nuoseklus srautas:
-    *   feature/\* → dev → staging → main
+    *   darbo šakos → dev → staging → main
     *   hotfix/\* → main ir atgal į dev arba staging, jei taikoma
 <!-- CODE-VCS-R05a | ai-reviewable | stacks=all | enforced-by=ai -->
 *   release/\* šakos naudojamos leidimo paruošimui, jei projektas tokį etapą taiko.
@@ -319,7 +317,7 @@ PRIVALOMA:
 REKOMENDUOJAMA:
 
 <!-- CODE-VCS-R05 | process-level -->
-*   Pagrindinėms šakoms (main ir, jei taikoma, staging) naudoti griežtesnius peržiūros reikalavimus negu feature šakoms.
+*   Pagrindinėms šakoms (main ir, jei taikoma, staging) naudoti griežtesnius peržiūros reikalavimus negu darbo šakoms.
 <!-- CODE-VCS-R06 | ai-reviewable | stacks=all | enforced-by=ai -->
 *   Aukštos rizikos arba architektūrinio poveikio pakeitimams reikalauti papildomos tech lead ar architekto peržiūros.
 
