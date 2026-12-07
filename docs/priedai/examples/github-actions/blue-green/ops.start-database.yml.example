@@ -68,6 +68,7 @@ jobs:
             docker/balancer/conf.d/default.conf
             docker/nginx/conf.d/upstream.blue.conf
             docker/nginx/conf.d/upstream.green.conf
+            scripts/deploy/prepare-runtime-secrets.sh
             docker/scripts/prepare-runtime-secrets.sh
 
       - name: Log in to the container registry
@@ -112,7 +113,11 @@ jobs:
           TLS_PRIVATE_KEY_B64: ${{ secrets.TLS_PRIVATE_KEY_B64 }}
           ALLOY_ENV: ${{ secrets.ALLOY_ENV }}
           LOKI_PASSWORD: ${{ secrets.LOKI_PASSWORD }}
-        run: bash docker/scripts/prepare-runtime-secrets.sh
+        run: |
+          set -euo pipefail
+          helper=scripts/deploy/prepare-runtime-secrets.sh
+          [[ -f "$helper" ]] || helper=docker/scripts/prepare-runtime-secrets.sh
+          bash "$helper"
 
       - name: Validate the prepared runtime configuration
         shell: bash
