@@ -146,6 +146,7 @@ jobs:
             docker/nginx/conf.d/upstream.blue.conf
             docker/nginx/conf.d/upstream.green.conf
             scripts/deploy/prepare-runtime-secrets.sh
+            docker/scripts/prepare-runtime-secrets.sh
 
       - name: Prepare runtime Docker secrets
         shell: bash
@@ -156,7 +157,11 @@ jobs:
           TLS_PRIVATE_KEY_B64: ${{ secrets.TLS_PRIVATE_KEY_B64 }}
           ALLOY_ENV: ${{ secrets.ALLOY_ENV }}
           LOKI_PASSWORD: ${{ secrets.LOKI_PASSWORD }}
-        run: bash scripts/deploy/prepare-runtime-secrets.sh
+        run: |
+          set -euo pipefail
+          helper=scripts/deploy/prepare-runtime-secrets.sh
+          [[ -f "$helper" ]] || helper=docker/scripts/prepare-runtime-secrets.sh
+          bash "$helper"
 
       - name: Validate generated Compose runtime contract
         shell: bash

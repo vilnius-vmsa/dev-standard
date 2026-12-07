@@ -414,9 +414,10 @@ rekomenduojamas helperio šaltinis, kurį projekte galima nukopijuoti kaip
 `scripts/deploy/prepare-runtime-secrets.sh`. Failo kelias ir vardas nėra norminis
 reikalavimas: galima naudoti secret managerį ar kitą operatoriaus įrankį, jei
 jis išlaiko tą pačią įėjimų, atominių išėjimų ir neprintinamų reikšmių sutartį.
-Tag-based `CD: Deploy` helperį vykdo iš diegiamos revizijos, todėl jo ieško ir
-ankstesnėje vietoje `docker/scripts/`: kitaip `Ops: Deploy` negalėtų
-grąžinti versijos, išleistos prieš helperio perkėlimą (rollback). Projektas,
+`CD: Deploy` (visi variantai) ir `ops.start-database` helperį vykdo iš
+diegiamos revizijos, todėl jo ieško ir ankstesnėje vietoje `docker/scripts/`:
+kitaip `Ops: Deploy` negalėtų grąžinti versijos, išleistos prieš helperio
+perkėlimą (rollback), o `ops.start-database` – jos paleisti. Projektas,
 kuriame helperis niekada nebuvo `docker/scripts/`, antro kelio nelaiko.
 `RUNTIME_ENV` turinys Compose'ui tiesiogiai per `--env-file` neperduodamas: Compose interpoliacijai naudojamas tik helperio sugeneruotas `compose.env`.
 

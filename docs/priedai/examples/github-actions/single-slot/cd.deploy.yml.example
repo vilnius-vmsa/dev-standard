@@ -133,6 +133,7 @@ jobs:
             docker/alloy/config.alloy
             docker/nginx/conf.d/edge-tls.conf
             scripts/deploy/prepare-runtime-secrets.sh
+            docker/scripts/prepare-runtime-secrets.sh
 
       - name: Prepare runtime secrets and Compose environment
         shell: bash
@@ -145,7 +146,11 @@ jobs:
           LOKI_PASSWORD: ${{ secrets.LOKI_PASSWORD }}
           PHP_IMAGE_REF: ${{ inputs.app_image }}
           NGINX_IMAGE_REF: ${{ inputs.nginx_image }}
-        run: bash scripts/deploy/prepare-runtime-secrets.sh
+        run: |
+          set -euo pipefail
+          helper=scripts/deploy/prepare-runtime-secrets.sh
+          [[ -f "$helper" ]] || helper=docker/scripts/prepare-runtime-secrets.sh
+          bash "$helper"
 
       - name: Validate generated Compose runtime contract
         shell: bash
