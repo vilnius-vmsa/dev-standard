@@ -13,6 +13,10 @@ Projektas gali naudoti šį šabloną tiesiogiai arba jį pritaikyti savo poreik
 
 Skiltyje „Aprašymas / Description“ esantis HTML komentaras skirtas DI agentams. Agentas šią skiltį rašo su diagrama arba `diff` eskizu, o kitas skiltis pildo kaip žmogus. GitHub komentaro neatvaizduoja, todėl žmogui šablonas nesikeičia.
 
+### Kalba
+
+Šablono antraštės, užuominos ir sąrašų punktai pateikiami lietuviškai ir angliškai, todėl šablonas tinka abiem kalbomis dirbančioms komandoms. Aprašą rašykite projekto dokumentacijos kalba ([DOC-GEN-P05](../10-dokumentacija.md#101-bendrieji-dokumentacijos-principai)), o dvikalbes antraštes palikite kaip yra (CODE-VCS-R15). Raktinis žodis `Closes` lieka angliškas, nes GitHub kitų kalbų raktinių žodžių neatpažįsta ir užduoties neuždaro.
+
 ---
 
 ## Minimalūs PR / MR laukai (pagal 4.3.5)

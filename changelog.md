@@ -85,6 +85,7 @@ Pasikeitę vardai ir sąsajos:
 ### Pakeista
 
 - Sinchronizavimas uždaro atidarytą sync pull request'ą, kai nebelieka ką keisti (pvz., stack'ai grąžinti į numatytosios šakos būseną).
+- PR šablonas visas dvikalbis: užuominos, pakeitimo tipai, poveikio vertinimas ir kontrolinis sąrašas pateikiami lietuviškai ir angliškai. Naujas REKOMENDUOJAMA reikalavimas CODE-VCS-R15: PR aprašas rašomas projekto dokumentacijos kalba (4.3.5 poskyris, E priedas).
 - Sinchronizavimas sukuria `.github/pull_request_template.md` iš leidimo, jei repozitorija PR šablono neturi. Esamo šablono sinchronizavimas nekeičia. Šablono nuorodos į standartą veda į svetainę, kad veiktų ir kitose repozitorijose.
 - PR šablone (E priedas) – instrukcija DI agentams: skiltis „Aprašymas / Description“ rašoma su diagrama arba `diff` eskizu, kitos skiltys pildomos kaip anksčiau. Žmonėms šablonas nesikeičia.
 - Sinchronizavimo darbo eigą paleidžiant rankiniu būdu galima nurodyti `version` (`latest` arba konkretų leidimą), kad saugykla atnaujintų standartą iš karto, nelaukiant savaitinio paleidimo.
