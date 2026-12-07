@@ -1033,6 +1033,9 @@ CODE-VCS-R13:
 CODE-VCS-R14:
   text: The repository root has a minimal README with the purpose and main links.
   source_hash: d2fb9418be89
+CODE-VCS-R15:
+  text: The PR or MR description is written in the project's documentation language (DOC-GEN-P05); the template's bilingual headings stay as they are.
+  source_hash: 85f5168fd99b
 DOC-ADR-P01:
   text: An ADR is written when choosing or changing a core technology, architecture style, integration model, significant trade-off or deviation from the standard.
   source_hash: 55be6710687c
