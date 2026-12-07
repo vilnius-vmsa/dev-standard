@@ -1,8 +1,6 @@
 # Stacks a rule can be tagged with (stacks=... in the rule's tag comment).
 # applyTo is the Copilot path glob for the generated dev-standard-<stack>.instructions.md file.
 # implies lists stacks a repository gets automatically with this one (a Laravel repo also follows the php rules).
-# legacyIncludes is transitional: a repository that lists this stack and none of the listed ones still gets all of
-# them, and sync warns it to choose. Remove it in the release after the DevOps profiles were introduced.
 all:
   description: Rules for every repository
   applyTo: "**"
@@ -26,7 +24,6 @@ mobile:
 infra:
   description: Infrastructure and CI/CD rules common to every delivery method
   applyTo: ".github/workflows/**,.github/actions/**,scripts/**,.github/dependabot.yml,.github/dependabot.yaml,.dev-standard/config.json,**/docker/**,**/Dockerfile*,**/*.Dockerfile,**/Containerfile,**/Containerfile.*,**/.dockerignore,.trivyignore,.trivyignore.yaml,**/docker-compose*.yml,**/docker-compose*.yaml,**/compose.yml,**/compose.yaml,**/compose.*.yml,**/compose.*.yaml,**/compose-*.yml,**/compose-*.yaml,**/*.tf,**/*.tf.json,**/*.tfvars,**/*.hcl,**/k8s/**,**/kubernetes/**,**/helm/**,**/charts/**,**/Chart.yaml,**/Chart.lock,**/kustomization.yaml,**/kustomization.yml"
-  legacyIncludes: [docker, compose, compose-blue-green, flow-branch, flow-tag, k8s]
 # The globs are deliberately broad: a rules file loaded for an unrelated file (for example a frontend
 # `charts/` directory) costs a wrong review note that a developer closes and reports; a rules file that is
 # not loaded for a delivery file is a missed check.

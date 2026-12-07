@@ -78,7 +78,9 @@ When you add or change an `ai-reviewable` rule:
 How AI reviewers should review (severity labels, finding format, summary) is written once in
 `standard/skills/dev-standard/review-method.md`. The release puts it at the top of `dev-standard-all.instructions.md`,
 and the `dev-standard` skill ships it as a file next to `SKILL.md`, so Copilot pull request reviews and local agent
-reviews use the same format. `rules:validate` fails if it cites a rule ID or section number that does not exist.
+reviews use the same format. Review notes that matter only for one stack's files (the DevOps profile checks) are in
+`standard/review-notes/<stack>.md`; the release puts each at the top of that stack's instructions file, so a review
+reads them only when the change touches those files. `rules:validate` fails if either cites a rule ID or section number that does not exist.
 
 Each release attaches `dev-standard-agent-bundle.zip` (Copilot instruction files, the `dev-standard` and
 `dev-standard-docs` skills, `AGENTS.md` snippet, PR template, `rules.json`). The English rule list is at `/rules` on the site.
@@ -139,9 +141,8 @@ The GitHub organization's Copilot custom instructions are set once by hand and o
    deployment method, `compose`, `compose-blue-green` or `k8s`; `all` and the common `infra` rules are included
    automatically; `docker` comes with every deployment method and is listed on its own only when the repository builds
    images but deploys with a method the standard does not describe). A stack that a newer release introduced (the DevOps profiles) can be listed only
-   after moving to that release: run the workflow with `version` set to `latest`. A repository that has CI but deploys nothing lists `infra` alone. In this
-   release `infra` alone still installs every profile file and sync says so; from the next release it installs only
-   the common rules and sync notes the missing profiles, which such a repository can ignore. Merge the pull request it opens.
+   after moving to that release: run the workflow with `version` set to `latest`. A repository that has CI but deploys nothing lists `infra` alone: it gets
+   only the common rules, and sync notes the missing profiles, which such a repository can ignore. Merge the pull request it opens.
 4. Paste the section from the pull request's warning into your `AGENTS.md`, outside any block a tool generates (sync
    never edits it). Laravel Boost repositories also pin Claude Code's guidelines to `AGENTS.md` (CODE-AI-P12); the sync
    pull request shows how. When a release changes that section, the sync pull request warns again and shows the new version.

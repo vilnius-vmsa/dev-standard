@@ -1265,8 +1265,8 @@ OPS-ENV-P03:
   text: The deployment pipeline does not use the same configuration or credentials for different environments unless this is explicitly described and approved.
   source_hash: e0822c487a81
 OPS-ENV-P05:
-  text: Secret values come from a secure secrets store; they are never kept in the repository, build logs or pipeline artefacts.
-  source_hash: 6db3f2e025e8
+  text: Secret values come from a secure secrets store, such as GitHub Environment secrets or the organisation's password vault (DVLS). Secret environment and runtime values unique to one system and its environment are kept at environment level; runtime values shared across repositories and renewed in one place (for example the organisation's shared TLS certificate) may be organisation secrets; otherwise repository or organisation secrets are allowed only for build-time credentials that give no access to an environment. Secret values are never kept in repository files, `.env` examples with real values, build arguments, workflow variables (`vars`), build logs or pipeline artefacts.
+  source_hash: b8499075cb4b
 OPS-ENV-R02:
   text: The project's deployment documentation describes how environments, branches and deployment flows relate.
   source_hash: afef1865f877
