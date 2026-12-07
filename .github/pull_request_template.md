@@ -34,6 +34,7 @@ Closes #
 - [ ] Keičia API kontraktą / Changes the API contract
 - [ ] Infrastruktūrinis poveikis (konfigūracija, aplinkos kintamieji, IaC) / Infrastructure impact (configuration, environment variables, IaC)
 - [ ] Paveikia saugumą (autentifikacija, autorizacija, duomenų apsauga) / Affects security (authentication, authorisation, data protection)
+- [ ] Reikia atnaujinti dokumentaciją / Documentation needs updating ([10.5](https://vilnius-vmsa.github.io/dev-standard/dokumentacija#105-dokumentacijos-atnaujinimo-taisyklės))
 
 ## Kaip patikrinti / How to verify
 
@@ -41,14 +42,6 @@ Closes #
 
 1. ...
 2. ...
-
-## Kontrolinis sąrašas / Checklist
-
-- [ ] Kodas atitinka projekto konvencijas / Code follows project conventions ([4.2](https://vilnius-vmsa.github.io/dev-standard/kodo-kurimo-gaires#42-kodo-struktūra-ir-konvencijos))
-- [ ] Testai pridėti ar atnaujinti / Tests added or updated ([4.5](https://vilnius-vmsa.github.io/dev-standard/kodo-kurimo-gaires#45-testai))
-- [ ] Dokumentacija atnaujinta, jei reikia / Documentation updated where needed ([10.5](https://vilnius-vmsa.github.io/dev-standard/dokumentacija#105-dokumentacijos-atnaujinimo-taisyklės))
-- [ ] CI patikrinimai praeina / CI checks pass
-- [ ] Jei naudotas DI, jo rezultatas peržiūrėtas ir patikrintas / AI output, if any, reviewed and checked ([4.8](https://vilnius-vmsa.github.io/dev-standard/kodo-kurimo-gaires#48-di-priemonių-naudojimas-ai-coding-assistants))
 
 ## Ekrano nuotraukos / Screenshots
 
