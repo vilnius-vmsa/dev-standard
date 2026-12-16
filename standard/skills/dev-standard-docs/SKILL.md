@@ -65,7 +65,7 @@ A subsystem needs a deep dive when a new developer could not understand it in 30
 
 1. List the changed files: `git diff --name-only origin/main...HEAD` (use the base branch the user names, if any).
 2. Match them against the source-paths column of the coverage table in `docs/README.md`. Every matching doc is affected.
-3. Also check: new or renamed domain terms (glossary), API changes (regenerate the API spec with the repository's command), new commands or environment variables (`AGENTS.md`, README, deployment docs), and whether the change is a decision that needs an ADR (10.4: new technology, architecture style, integration model, significant trade-off, deviation from the standard); write it from [adr.md](templates/adr.md). Edit `AGENTS.md` outside any block a tool generates; never add content to a `CLAUDE.md`.
+3. Also check: new or renamed domain terms (glossary), API changes (regenerate the API spec with the repository's command), new commands or environment variables (`AGENTS.md`, README, deployment docs), and whether the change is a decision that needs an ADR (10.4: new technology, architecture style, integration model, significant trade-off, deviation from the standard); write it from [adr.md](templates/adr.md), following the `dev-standard-adr` skill for how an ADR reads. Edit `AGENTS.md` outside any block a tool generates; never add content to a `CLAUDE.md`.
 4. Update every affected doc in the same branch. A changed area with no coverage row gets a row.
 5. Run the **review pass** on the changed docs, then the **checker**.
 6. Report which docs you changed and why, or which coverage rows you checked and why none needed a change.
