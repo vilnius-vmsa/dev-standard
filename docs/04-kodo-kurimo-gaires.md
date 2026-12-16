@@ -390,6 +390,8 @@ REKOMENDUOJAMA:
 *   Labai didelės apimties PR turėtų būti skaidomos, kai tai įmanoma.
 <!-- CODE-VCS-R11 | ai-reviewable | stacks=all | enforced-by=ai -->
 *   Draft PR arba MR rekomenduojama naudoti ankstyvam grįžtamajam ryšiui, jei implementacija dar nebaigta.
+<!-- CODE-VCS-R15 | ai-reviewable | stacks=all | enforced-by=ai -->
+*   PR arba MR aprašas rašomas projekto dokumentacijos kalba (DOC-GEN-P05); šablono antraštės paliekamos dvikalbės.
 
 > Susiję skyriai: [4.4 Code Review principai](#44-code-review-principai) · [4.5 Testai](#45-testai) · [8.2 CI (Continuous Integration) minimalūs reikalavimai](08-devops-ci-cd.md#82-ci-continuous-integration-minimalūs-reikalavimai) · [10 Dokumentacija](10-dokumentacija.md) · [E priedas. PR / MR šablonas](priedai/pr-mr-sablonas.md)
 
