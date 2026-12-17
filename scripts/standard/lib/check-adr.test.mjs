@@ -118,6 +118,58 @@ test('reports a section the template lacks and one it has that is missing', asyn
   assert.match(result.out, /Sections: <- not in the template of appendix D: Summary; missing: Related\n/);
 });
 
+const LITHUANIAN = `# ADR-0003: Mokėjimų biblioteka lieka 2.x
+
+**Data:** 2026-12-01
+**Statusas:** Siūlomas
+
+## Kontekstas
+
+Svetainė priima mokėjimus per mokėjimų biblioteką. Žinome, kad jos 3 versijai reikia nebepalaikomo paketo. Šis paketas nebegauna saugumo pataisymų.
+
+## Sprendimas
+
+Atnaujinsime biblioteką iki 2.9 ir liksime 2.x linijoje.
+
+## Pasekmės
+
+### Teigiamos
+- Ištaisomos žinomos saugumo spragos.
+
+## Svarstytos alternatyvos
+
+| Alternatyva | Kodėl atmesta |
+|---|---|
+| 3 versija | Jai reikia nebepalaikomo paketo. |
+
+## Susiję
+
+- Užduotis: PAY-12
+`;
+
+test('checks Lithuanian headings and sentences that start with a Lithuanian letter', async () => {
+  const { lt, partial } = await files({
+    lt: LITHUANIAN,
+    partial: LITHUANIAN.replace(/## Pasekmės[\s\S]*?(?=## Svarstytos)/, '').replace(/## Susiję[\s\S]*$/, ''),
+  });
+  const full = await check([lt]);
+  assert.match(full.out, /Sections: as in the template of appendix D\n/);
+  assert.match(full.out, /Context: 3 sentences, \d+ words\n/);
+  const result = await check([partial]);
+  assert.match(result.out, /Sections: <- missing: Consequences, Related\n/);
+});
+
+test('compares every ADR with the template, however few of its headings it has', async () => {
+  const { twoSections, otherHeadings } = await files({
+    twoSections: CLEAN.replace(/## Consequences[\s\S]*$/, ''),
+    otherHeadings: '# ADR-0004: Cache\n\n## Background\n\nWe need a cache. It must be fast.\n\n## Outcome\n\nWe will use Redis.\n',
+  });
+  const two = await check([twoSections]);
+  assert.match(two.out, /Sections: <- missing: Consequences, Alternatives Considered, Related\n/);
+  const other = await check([otherHeadings]);
+  assert.match(other.out, /Sections: <- not in the template of appendix D: Background, Outcome; missing: Context, Decision, Consequences, Alternatives Considered, Related \(the checker knows/);
+});
+
 test('--json reports every measurement, the original included', async () => {
   const { clean, messy } = await files({ clean: CLEAN, messy: MESSY });
   const result = await check(['--json', messy, '--original', clean]);

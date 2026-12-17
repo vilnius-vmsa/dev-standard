@@ -91,8 +91,8 @@ published site. `dev-standard-docs` carries the documentation methodology of app
 (`docs/priedai/dokumentacijos-rengimo-metodika.md`) for agents, with templates and the `check-docs.py` link checker.
 `dev-standard-adr` says how an ADR reads: appendix D's template, as short as its example (the bundle adds the
 example to the skill), each point in one or two sentences, decisions and reasons instead of logs, each fact once,
-rule IDs with their meaning, plain language; its `check_adr.py` reports length, sections the template lacks, long
-sentences and items, repeats and unexplained rule IDs.
+rule IDs with their meaning, plain language; its `check_adr.py` reports length, extra and missing
+sections (English or Lithuanian headings), long sentences and items, repeats and unexplained rule IDs.
 A code block in `docs/` preceded by `<!-- skill-file: <skill>/templates/<file> -->` is copied into that skill when the
 bundle is built, so the ADR and runbook templates in appendices D and F have one source.
 

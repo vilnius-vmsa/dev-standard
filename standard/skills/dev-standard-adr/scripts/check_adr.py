@@ -33,7 +33,19 @@ SHOW = 8
 RULE_ID_PATTERN = r"[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*-[PR]\d{2}[a-z]?"
 RULE_ID = re.compile(r"\b" + RULE_ID_PATTERN + r"\b")
 TEMPLATE_H2 = ("Context", "Decision", "Consequences", "Alternatives Considered", "Related")
-SUMMARY_TITLE = re.compile(r"^(summary|santrauka|tl;dr|in short)\b", re.I)
+# Appendix D allows translated headings in Lithuanian docs but gives no translation: these are the usual ones.
+TRANSLATED_H2 = {
+    "kontekstas": "Context",
+    "sprendimas": "Decision",
+    "pasekmės": "Consequences",
+    "svarstytos alternatyvos": "Alternatives Considered",
+    "apsvarstytos alternatyvos": "Alternatives Considered",
+    "nagrinėtos alternatyvos": "Alternatives Considered",
+    "alternatyvos": "Alternatives Considered",
+    "susiję": "Related",
+    "susiję dokumentai": "Related",
+    "nuorodos": "Related",
+}
 
 HISTORY = [
     r"\b(first|second|third|fourth|fifth|sixth|later|last|previous|earlier|next|final|original) commits?\b",
@@ -125,8 +137,10 @@ def words(s):
 
 def split_sentences(text):
     t = strip_md(text)
-    t = re.sub(r"\b(e\.g|i\.e|etc|vs|cf|approx)\.", lambda m: m.group(0).replace(".", "\u2024"), t, flags=re.I)
-    parts = re.split(r"(?<=[.!?])\s+(?=[A-Za-z0-9\"'(\[@])", t)
+    t = re.sub(r"\b(e\.g|i\.e|etc|vs|cf|approx|pvz|žr|plg|t\.\s?y)\.", lambda m: m.group(0).replace(".", "\u2024"), t,
+               flags=re.I)
+    # The next sentence may start with any letter, Lithuanian ones such as Ž included, or a digit.
+    parts = re.split(r"(?<=[.!?])\s+(?=[^\W_]|[\"'(\[@„])", t)
     return [p.replace("\u2024", ".").strip() for p in parts if len(words(p)) >= 3]
 
 
@@ -190,7 +204,7 @@ def parse_blocks(text):
 
 def norm_tokens(text):
     t = re.sub(r"[`*_\[\]()|>#\"]", " ", strip_md(text).lower())
-    return re.findall(r"[a-z0-9][a-z0-9.\-/@^']*", t)
+    return re.findall(r"[^\W_][\w.\-/@^']*", t)
 
 
 def repeated_passages(blocks, n=8):
@@ -283,12 +297,13 @@ def check(path):
             sents.append((s, b))
     lens = [len(words(s)) for s, _ in sents]
 
-    h2_lower = [t.lower() for t in h2]
-    template_lower = [t.lower() for t in TEMPLATE_H2]
-    uses_template = sum(1 for t in h2_lower if t in template_lower) >= 3
-    extra_sections = [t for t in h2 if SUMMARY_TITLE.match(t) or (uses_template and t.lower() not in template_lower)]
-    missing_sections = [t for t in TEMPLATE_H2 if uses_template and t.lower() not in h2_lower]
-    context_title = next((t for t in h2 if t.lower() in ("context", "kontekstas")), None)
+    # Every H2 is compared with the template, in English or translated, so no ADR passes unchecked.
+    template = {t.lower(): t for t in TEMPLATE_H2}
+    template.update(TRANSLATED_H2)
+    found = [template.get(t.lower().rstrip(":").strip()) for t in h2]
+    extra_sections = [t for t, f in zip(h2, found) if f is None]
+    missing_sections = [t for t in TEMPLATE_H2 if h2 and t not in found]
+    context_title = next((t for t, f in zip(h2, found) if f == "Context"), None)
     context_text = " ".join(b["text"] for b in blocks if context_title and b["section"] == context_title
                             and b["kind"] in ("para", "item"))
 
@@ -365,6 +380,7 @@ def check(path):
         "h2_order": [t.lower() for t in h2],
         "extra_sections": extra_sections,
         "missing_sections": missing_sections,
+        "template_sections_found": len({f for f in found if f}),
         "context_present": bool(context_title),
         "context_sentences": len(split_sentences(context_text)),
         "context_words": len(words(strip_md(context_text))),
@@ -410,7 +426,9 @@ def render(r, original=None):
             note.append("not in the template of appendix D: " + ", ".join(r["extra_sections"]))
         if r["missing_sections"]:
             note.append("missing: " + ", ".join(r["missing_sections"]))
-        say("  Sections: <- " + "; ".join(note))
+        hint = "" if r["template_sections_found"] else (
+            " (the checker knows the template's English headings and their usual Lithuanian translations)")
+        say("  Sections: <- " + "; ".join(note) + hint)
     else:
         say("  Sections: as in the template of appendix D")
 
