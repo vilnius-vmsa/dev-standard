@@ -62,8 +62,10 @@ HISTORY = [
 ]
 COMMIT_HASH = re.compile(r"(?<![\w/.-])(?=[0-9a-f]*[0-9])(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}(?![\w-])")
 
+# Abbreviations that may stay unexplained: the common technical ones the skill names (URL, GIS, LTS) and those that
+# appendix D's example uses without spelling them out.
 KNOWN_ABBREVIATIONS = {
-    "ADR", "ADRS", "PR", "PRS", "URL", "URLS", "PDF", "ID", "IDS", "KB", "MB", "GB",
+    "ADR", "ADRS", "PR", "PRS", "URL", "URLS", "PDF", "ID", "IDS", "KB", "MB", "GB", "GIS", "LTS", "SLI",
     "OK", "NNNN", "MUST", "SHOULD", "MAY", "NOT", "TODO", "YYYY", "MM", "DD",
 }
 
@@ -302,7 +304,7 @@ def check(path):
     template.update(TRANSLATED_H2)
     found = [template.get(t.lower().rstrip(":").strip()) for t in h2]
     extra_sections = [t for t, f in zip(h2, found) if f is None]
-    missing_sections = [t for t in TEMPLATE_H2 if h2 and t not in found]
+    missing_sections = [t for t in TEMPLATE_H2 if t not in found]
     context_title = next((t for t, f in zip(h2, found) if f == "Context"), None)
     context_text = " ".join(b["text"] for b in blocks if context_title and b["section"] == context_title
                             and b["kind"] in ("para", "item"))
@@ -419,7 +421,7 @@ def render(r, original=None):
     say("  Length: " + size + flag)
 
     if not r["first_h2"]:
-        say("  Sections: none found")
+        say("  Sections: <- none found; missing: " + ", ".join(r["missing_sections"]))
     elif r["extra_sections"] or r["missing_sections"]:
         note = []
         if r["extra_sections"]:
@@ -432,13 +434,12 @@ def render(r, original=None):
     else:
         say("  Sections: as in the template of appendix D")
 
-    if r["first_h2"]:
-        if not r["context_present"]:
-            say("  Context: missing")
-        else:
-            a, b = GUIDE_CONTEXT_SENTENCES
-            flag = "" if a <= r["context_sentences"] <= b else "  <- aim for {} to {}".format(a, b)
-            say("  Context: {} sentences, {} words{}".format(r["context_sentences"], r["context_words"], flag))
+    if not r["context_present"]:
+        say("  Context: missing")
+    else:
+        a, b = GUIDE_CONTEXT_SENTENCES
+        flag = "" if a <= r["context_sentences"] <= b else "  <- aim for {} to {}".format(a, b)
+        say("  Context: {} sentences, {} words{}".format(r["context_sentences"], r["context_words"], flag))
 
     a, b = GUIDE_AVG_SENTENCE
     avg_flag = "  <- aim for {} to {}".format(a, b) if r["avg_sentence_words"] > b else ""

@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { loadSkillFiles } from './skill-files.mjs';
 
 const CHECKER = fileURLToPath(new URL('../../../standard/skills/dev-standard-adr/scripts/check_adr.py', import.meta.url));
 
@@ -168,6 +169,22 @@ test('compares every ADR with the template, however few of its headings it has',
   assert.match(two.out, /Sections: <- missing: Consequences, Alternatives Considered, Related\n/);
   const other = await check([otherHeadings]);
   assert.match(other.out, /Sections: <- not in the template of appendix D: Background, Outcome; missing: Context, Decision, Consequences, Alternatives Considered, Related \(the checker knows/);
+});
+
+test('an ADR without headings misses every template section', async () => {
+  const { bare } = await files({ bare: '# ADR-0005: Cache\n\nWe will use Redis. It is fast and simple.\n' });
+  const result = await check([bare]);
+  assert.match(result.out, /Sections: <- none found; missing: Context, Decision, Consequences, Alternatives Considered, Related\n/);
+  assert.match(result.out, /Context: missing\n/);
+});
+
+test('appendix D\'s example passes the section and abbreviation checks', async () => {
+  const { files: skillFiles } = await loadSkillFiles(fileURLToPath(new URL('../../../docs/', import.meta.url)));
+  const example = skillFiles.find((f) => f.skill === 'dev-standard-adr' && f.path === 'templates/adr-example.md');
+  const { adr } = await files({ adr: example.content });
+  const [report] = JSON.parse((await check(['--json', adr])).out).adrs;
+  assert.deepEqual([report.extra_sections, report.missing_sections], [[], []]);
+  assert.deepEqual(report.abbreviations.filter((a) => !a.spelled_out_at_first_use), []);
 });
 
 test('--json reports every measurement, the original included', async () => {
