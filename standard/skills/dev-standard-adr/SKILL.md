@@ -1,6 +1,6 @@
 ---
 name: dev-standard-adr
-description: "Writes and revises Architecture Decision Records (ADRs, architecture decisions, decision records) as short as the example in appendix D of the dev standard: the appendix's template, every point in one or two sentences, decisions and their reasons instead of logs and evidence, each fact said once, the end state instead of the pull request's history, every dev-standard rule ID explained in a few words, and plain language a newcomer can follow. Use it whenever the user asks to write, draft, rewrite, shorten, simplify, clean up or check an ADR or a file under docs/adr/, or when a reviewer says an ADR is too long, repetitive or hard to follow, or asks whether a change needs an ADR at all, even if the request does not say 'ADR'. For now it covers ADRs only, not other documentation."
+description: "Writes, revises and checks Architecture Decision Records (ADRs, decision records, files under docs/adr/) as short as the example in appendix D of the dev standard, in plain language a newcomer can follow. Use it whenever the user asks to write, draft, rewrite, shorten, simplify or check an ADR, when a reviewer says an ADR is too long, repetitive or hard to follow, or when someone asks whether a change needs an ADR, even if the request does not say 'ADR'. Not for other documentation."
 argument-hint: "[path of the ADR to revise, or what the new ADR decides]"
 ---
 
@@ -19,8 +19,6 @@ Appendix D of the standard sets the form and the measure. Before you write, read
 
 Both come from appendix D: https://vilnius-vmsa.github.io/dev-standard/priedai/adr-sablonas. Match the example's
 length and level of detail: each point is said in one or two sentences, without going into details.
-
-Scope for now: ADRs only, new or existing. Do not use it for other documents.
 
 ## The six rules
 
