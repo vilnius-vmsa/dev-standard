@@ -4,9 +4,11 @@
 Usage:
   python3 check_adr.py ADR.md [MORE.md ...] [--original OLD.md] [--json]
 
-Reports length, the summary, sentence and paragraph length, repeated passages,
+Reports length, sections outside the template of appendix D, the size of
+Context, sentences, paragraphs, list items and table cells, repeated passages,
 pull-request history, dev-standard rule IDs without a meaning, abbreviations
-that are never spelled out, passive voice and wordy phrases.
+that are never spelled out, passive voice and wordy phrases. The measure is the
+example ADR of appendix D: about 200 words, each point in one or two sentences.
 
 Each finding is a hint for the dev-standard-adr skill's rules, not a target: fix
 what is a real problem and leave false alarms alone. Pass every ADR file of a
@@ -19,16 +21,18 @@ import re
 import sys
 from pathlib import Path
 
-GUIDE_WORDS = (600, 1200)
-GUIDE_SUMMARY_WORDS = 80
-GUIDE_SUMMARY_SENTENCES = (2, 4)
-GUIDE_AVG_SENTENCE = (15, 20)
+GUIDE_WORDS = (200, 500)
+GUIDE_CONTEXT_SENTENCES = (2, 4)
+GUIDE_AVG_SENTENCE = (10, 20)
 SPLIT_OVER = 25
-PARAGRAPH_MAX_SENTENCES = 5
-TABLE_CELL_MAX_SENTENCES = 2
+PARAGRAPH_MAX_SENTENCES = 4
+ITEM_MAX_SENTENCES = 2
 SHOW = 8
 
-RULE_ID = re.compile(r"\b[A-Z]{2,5}-[A-Z]{2,6}-[PRS]\d{2}\b")
+# The same pattern as scripts/standard/lib/references.mjs in vilnius-vmsa/dev-standard.
+RULE_ID_PATTERN = r"[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*-[PR]\d{2}[a-z]?"
+RULE_ID = re.compile(r"\b" + RULE_ID_PATTERN + r"\b")
+TEMPLATE_H2 = ("Context", "Decision", "Consequences", "Alternatives Considered", "Related")
 SUMMARY_TITLE = re.compile(r"^(summary|santrauka|tl;dr|in short)\b", re.I)
 
 HISTORY = [
@@ -233,7 +237,7 @@ def rule_id_report(sentences_with_tables):
         pos = sent.find(rid)
         lead = sent[:pos]
         # meaning first, IDs in brackets: "... are reviewed ([CODE-REV-P01](url))" or "(ARCH-COMP-P17, VER-ALLOW-P03)"
-        lead_ids = re.sub(r"(\[?[A-Z]{2,5}-[A-Z]{2,6}-[PRS]\d{2}\]?(\([^)]*\))?\s*(,|and)?\s*)+$", "", lead.rstrip())
+        lead_ids = re.sub(r"(\[?" + RULE_ID_PATTERN + r"\]?(\([^)]*\))?\s*(,|and)?\s*)+$", "", lead.rstrip())
         bracketed = bool(re.search(r"\(\s*\[?$", lead_ids.rstrip()))
         before_words = len(words(re.sub(r"\[[^\]]*\]\([^)]*\)", " ", lead_ids)))
         explained = bool(after) or (bracketed and before_words >= 6)
@@ -279,9 +283,14 @@ def check(path):
             sents.append((s, b))
     lens = [len(words(s)) for s, _ in sents]
 
-    summary_title = next((t for t in h2 if SUMMARY_TITLE.match(t)), None)
-    summary_blocks = [b for b in blocks if summary_title and b["section"] == summary_title]
-    summary_text = " ".join(b["text"] for b in summary_blocks)
+    h2_lower = [t.lower() for t in h2]
+    template_lower = [t.lower() for t in TEMPLATE_H2]
+    uses_template = sum(1 for t in h2_lower if t in template_lower) >= 3
+    extra_sections = [t for t in h2 if SUMMARY_TITLE.match(t) or (uses_template and t.lower() not in template_lower)]
+    missing_sections = [t for t in TEMPLATE_H2 if uses_template and t.lower() not in h2_lower]
+    context_title = next((t for t in h2 if t.lower() in ("context", "kontekstas")), None)
+    context_text = " ".join(b["text"] for b in blocks if context_title and b["section"] == context_title
+                            and b["kind"] in ("para", "item"))
 
     history = []
     plain = re.sub(r"```.*?```", " ", text, flags=re.S)
@@ -301,14 +310,18 @@ def check(path):
         n = len(split_sentences(b["text"]))
         if n > PARAGRAPH_MAX_SENTENCES:
             long_paragraphs.append({"sentences": n, "section": b["section"], "starts": strip_md(b["text"])[:90]})
-    long_cells = []
+    long_items = []
     for b in blocks:
-        if b["kind"] != "table" or b.get("header_row"):
+        if b["kind"] == "item":
+            parts = [b["text"]]
+        elif b["kind"] == "table" and not b.get("header_row"):
+            parts = b["cells"]
+        else:
             continue
-        for c in b["cells"]:
+        for c in parts:
             n = len(split_sentences(c))
-            if n > TABLE_CELL_MAX_SENTENCES:
-                long_cells.append({"sentences": n, "section": b["section"], "starts": strip_md(c)[:90]})
+            if n > ITEM_MAX_SENTENCES:
+                long_items.append({"sentences": n, "section": b["section"], "starts": strip_md(c)[:90]})
 
     openings = []
     for b in prose:
@@ -350,10 +363,11 @@ def check(path):
         "prose_words": prose_words,
         "first_h2": h2[0] if h2 else None,
         "h2_order": [t.lower() for t in h2],
-        "summary_present_first": bool(summary_title) and h2.index(summary_title) == 0,
-        "summary_words": len(words(strip_md(summary_text))),
-        "summary_sentences": len(split_sentences(summary_text)),
-        "summary_is_list": any(b["kind"] == "item" for b in summary_blocks),
+        "extra_sections": extra_sections,
+        "missing_sections": missing_sections,
+        "context_present": bool(context_title),
+        "context_sentences": len(split_sentences(context_text)),
+        "context_words": len(words(strip_md(context_text))),
         "sentences": len(lens),
         "avg_sentence_words": round(sum(lens) / len(lens), 1) if lens else 0,
         "max_sentence_words": max(lens) if lens else 0,
@@ -361,7 +375,7 @@ def check(path):
         "sentences_over_40_words": sum(1 for x in lens if x > 40),
         "long_sentences": long_sentences,
         "long_paragraphs": long_paragraphs,
-        "long_table_cells": long_cells,
+        "long_items": long_items,
         "repeated_openings": openings,
         "repeated_8gram_count": rep_count,
         "repeated_passages": passages,
@@ -383,25 +397,30 @@ def render(r, original=None):
     size = "{:,} words ({:,} in running text), {} lines".format(r["words_total"], r["prose_words"], r["lines_nonempty"])
     if original:
         size += "; the original had {:,} words".format(original["words_total"])
-    flag = "" if r["words_total"] <= hi else "  <- longer than the usual {:,}: look for evidence, history, repeats, or a second decision".format(hi)
+    flag = "" if r["words_total"] <= hi else ("  <- longer than the usual {:,} (the example in appendix D has about {:,}): "
+                                              "look for evidence, details, history, repeats, or a second decision").format(hi, lo)
     say(r["file"])
     say("  Length: " + size + flag)
 
     if not r["first_h2"]:
-        say("  Summary: no sections found")
-    elif not r["summary_present_first"]:
-        say("  Summary: missing, or not the first section (first is '{}')".format(r["first_h2"]))
-    else:
+        say("  Sections: none found")
+    elif r["extra_sections"] or r["missing_sections"]:
         note = []
-        a, b = GUIDE_SUMMARY_SENTENCES
-        if not a <= r["summary_sentences"] <= b:
-            note.append("{} sentences, aim for {} to {}".format(r["summary_sentences"], a, b))
-        if r["summary_words"] > GUIDE_SUMMARY_WORDS:
-            note.append("{} words, aim for at most about {}".format(r["summary_words"], GUIDE_SUMMARY_WORDS))
-        if r["summary_is_list"]:
-            note.append("written as a list, write sentences")
-        say("  Summary: first, {} sentences, {} words{}".format(
-            r["summary_sentences"], r["summary_words"], ("  <- " + "; ".join(note)) if note else ""))
+        if r["extra_sections"]:
+            note.append("not in the template of appendix D: " + ", ".join(r["extra_sections"]))
+        if r["missing_sections"]:
+            note.append("missing: " + ", ".join(r["missing_sections"]))
+        say("  Sections: <- " + "; ".join(note))
+    else:
+        say("  Sections: as in the template of appendix D")
+
+    if r["first_h2"]:
+        if not r["context_present"]:
+            say("  Context: missing")
+        else:
+            a, b = GUIDE_CONTEXT_SENTENCES
+            flag = "" if a <= r["context_sentences"] <= b else "  <- aim for {} to {}".format(a, b)
+            say("  Context: {} sentences, {} words{}".format(r["context_sentences"], r["context_words"], flag))
 
     a, b = GUIDE_AVG_SENTENCE
     avg_flag = "  <- aim for {} to {}".format(a, b) if r["avg_sentence_words"] > b else ""
@@ -420,7 +439,7 @@ def render(r, original=None):
             lambda x: "{} words, {}: \"{}\"".format(x["words"], x["section"], x["sentence"][:140]))
     listing("Paragraphs over {} sentences".format(PARAGRAPH_MAX_SENTENCES), r["long_paragraphs"],
             lambda x: "{} sentences, {}: \"{}...\"".format(x["sentences"], x["section"], x["starts"]))
-    listing("Table cells over {} sentences".format(TABLE_CELL_MAX_SENTENCES), r["long_table_cells"],
+    listing("List items and table cells over {} sentences".format(ITEM_MAX_SENTENCES), r["long_items"],
             lambda x: "{} sentences, {}: \"{}...\"".format(x["sentences"], x["section"], x["starts"]))
     listing("Repeated passages (8 or more words, said more than once)", r["repeated_passages"],
             lambda x: "\"{}\" ({} times: {})".format(x["text"], x["times"], ", ".join(x["sections"])))
