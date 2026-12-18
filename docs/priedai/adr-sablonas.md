@@ -76,6 +76,7 @@ Be specific: not "we will use a cache", but "we will use Redis 7.x as a distribu
 
 ## Pavyzdys
 
+<!-- skill-file: dev-standard-adr/templates/adr-example.md -->
 ```markdown
 # ADR-0003: PostgreSQL as the primary RDBMS
 
