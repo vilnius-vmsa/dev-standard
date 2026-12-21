@@ -20,6 +20,53 @@ Appendix D of the standard sets the form and the measure. Before you write, read
 Both come from appendix D: https://vilnius-vmsa.github.io/dev-standard/priedai/adr-sablonas. Match the example's
 length and level of detail: each point is said in one or two sentences, without going into details.
 
+## How to work
+
+### First: one decision that needs a record
+
+A record that holds several decisions cannot be short or clear: the reader has to work out which reason belongs to
+which decision. A change with no decision behind it needs no record at all.
+
+- The dev standard requires an ADR when the team chooses or changes a core technology, an architecture style or an
+  integration model, makes a significant trade-off, or deviates from the standard (DOC-ADR-P01). The repository may
+  add cases of its own in its documentation rules, such as a record for every deliberate deferral.
+- Name the decision in one sentence. If that sentence needs "and" to join choices that could each be made, accepted or
+  reversed on their own, for reasons of their own, the text holds several decisions.
+- Keep together a decision and the choices that exist only because of it, such as how it is delivered. Choices of
+  one kind, such as a list of updates held back, can share one record.
+- When a draft holds several decisions, keep the main one and move each other decision, or each group of one kind,
+  into a new ADR of its own: the next free number, the same template, with links both ways under Related. Say in your
+  reply what you split off and why.
+- Do not split a merged ADR (rule 4). Tell the user what could be split.
+- A change that meets none of these cases, such as a routine version update with no trade-off, needs no ADR: say so
+  instead of writing one. When a reviewer or the user asks whether an ADR is needed, answer in one or two sentences
+  with the case the decision meets, or say that it meets none.
+
+### Revise an ADR
+
+1. Read the ADR, the template and the example (see the top), the documents the ADR links to, and the repository's
+   documentation rules (`AGENTS.md`, `CONTRIBUTING.md` or the like). Check whether it is merged (rule 4).
+2. List every decision, deferral, consequence, risk and rejected alternative in it, one line each. This list is your
+   contract: each item stays in the new text or in an ADR split from it, possibly merged with another, or your reply
+   names it as removed and says why. Then decide what the record holds: one decision, or a split (see above).
+3. Write each item of the list in one or two sentences, in the template's sections. Everything else is evidence,
+   history, detail or a repeat: move it out or link it.
+4. Run the checks below, then compare the result with your list from step 2.
+
+### Write a new ADR
+
+1. Collect the decision, the forces behind it, the options considered, the consequences, and the pull request and
+   task. Read the notes, pull request or discussion the user points to. Ask for what is missing; do not invent
+   reasons or alternatives. Check that it is one decision that needs a record (see above).
+2. Take the next free number in `docs/adr/`, Status Proposed, today's date.
+3. Write it from the template, at the example's length, then run the checks.
+4. Add it where the repository lists its ADRs (in dev-standard repositories, the index in `docs/README.md`).
+
+### Check an ADR without changing it
+
+When the user only asks whether an ADR follows these rules, run the checks and report each problem on one line,
+with a short quote and the rule number. Change nothing.
+
 ## The six rules
 
 ### 1. Record decisions, not logs or evidence
@@ -67,8 +114,7 @@ two sentences.
 
 - **Context:** two to four sentences. The first says what had to be decided and why; the others give the forces and
   constraints. Context and the first sentence of Decision are what a reader who stops early takes away, so they must
-  stand on their own. Add no Summary section: the template has none, and the standard recommends one ADR template
-  for the whole organisation (DOC-ADR-R01).
+  stand on their own.
 - **Decision:** start with "We will", as the template asks, and be specific: versions, names, scope, the deadline if
   the team commits to one. One or two sentences per decision; a decision with several parts gets a short list.
 - **Consequences, risks and alternatives:** one line each, two sentences at most. A risk carries its mitigation in the
@@ -140,56 +186,9 @@ party can follow without the author (DOC-GEN-P04) and that is easy to follow for
 
 ## Structure
 
-Use appendix D's template as it is: Date and Status, then Context, Decision, Consequences (Positive, Negative,
-Risks), Alternatives Considered and Related. Add no sections and leave none out; write "None" under a heading that
-has nothing. Follow the repository's existing ADRs where they agree with the template.
-
-## How to work
-
-### First: one decision that needs a record
-
-A record that holds several decisions cannot be short or clear: the reader has to work out which reason belongs to
-which decision. A change with no decision behind it needs no record at all.
-
-- The dev standard requires an ADR when the team chooses or changes a core technology, an architecture style or an
-  integration model, makes a significant trade-off, or deviates from the standard (DOC-ADR-P01). The repository may
-  add cases of its own in its documentation rules, such as a record for every deliberate deferral.
-- Name the decision in one sentence. If that sentence needs "and" to join choices that could each be made, accepted or
-  reversed on their own, for reasons of their own, the text holds several decisions.
-- Keep together a decision and the choices that exist only because of it, such as how it is delivered. Choices of
-  one kind, such as a list of updates held back, can share one record.
-- When a draft holds several decisions, keep the main one and move each other decision, or each group of one kind,
-  into a new ADR of its own: the next free number, the same template, with links both ways under Related. Say in your
-  reply what you split off and why.
-- Do not split a merged ADR (rule 4). Tell the user what could be split.
-- A change that meets none of these cases, such as a routine version update with no trade-off, needs no ADR: say so
-  instead of writing one. When a reviewer or the user asks whether an ADR is needed, answer in one or two sentences
-  with the case the decision meets, or say that it meets none.
-
-### Revise an ADR
-
-1. Read the ADR, the template and the example (see the top), the documents the ADR links to, and the repository's
-   documentation rules (`AGENTS.md`, `CONTRIBUTING.md` or the like). Check whether it is merged (rule 4).
-2. List every decision, deferral, consequence, risk and rejected alternative in it, one line each. This list is your
-   contract: each item stays in the new text or in an ADR split from it, possibly merged with another, or your reply
-   names it as removed and says why. Then decide what the record holds: one decision, or a split (see above).
-3. Write each item of the list in one or two sentences, in the template's sections. Everything else is evidence,
-   history, detail or a repeat: move it out or link it.
-4. Run the checks below, then compare the result with your list from step 2.
-
-### Write a new ADR
-
-1. Collect the decision, the forces behind it, the options considered, the consequences, and the pull request and
-   task. Read the notes, pull request or discussion the user points to. Ask for what is missing; do not invent
-   reasons or alternatives. Check that it is one decision that needs a record (see above).
-2. Take the next free number in `docs/adr/`, Status Proposed, today's date.
-3. Write it from the template, at the example's length, then run the checks.
-4. Add it where the repository lists its ADRs (in dev-standard repositories, the index in `docs/README.md`).
-
-### Check an ADR without changing it
-
-When the user only asks whether an ADR follows these rules, run the checks and report each problem on one line,
-with a short quote and the rule number. Change nothing.
+Use appendix D's template as it is (DOC-ADR-R01): Date and Status, then Context, Decision, Consequences (Positive,
+Negative, Risks), Alternatives Considered and Related. Add no sections and leave none out; write "None" under a
+heading that has nothing. Follow the repository's existing ADRs where they agree with the template.
 
 ## Checks before you finish
 
@@ -200,20 +199,11 @@ dev-standard sync installs this skill; elsewhere, run `scripts/check_adr.py` fro
 python3 .agents/skills/dev-standard-adr/scripts/check_adr.py <ADR file> [<more ADR files>] [--original <the text you started from>]
 ```
 
-It reports the length, sections that the template does not have, sentences over 25 words, paragraphs, list items
-and table cells over their size, repeated passages, history words, rule IDs without a meaning, abbreviations never
-spelled out, wordy phrases and passive voice. Its findings are hints, not targets: fix the real problems, leave false
-alarms alone, and never trade a clear sentence for a better number.
+The checker's findings are hints, not targets: fix the real problems, leave false alarms alone, and never trade a
+clear sentence for a better number.
 
-- The ADR has the template's sections and no others, and is close to the example's length: 200 to 500 words for most.
-- Each point is one or two sentences: Context two to four. A reader who stops after Context and the first sentence of
+- The finished ADR follows Structure and the six rules. A reader who stops after Context and the first sentence of
   Decision knows what was decided and why.
-- No logs, measurements, estimates, procedures or inner workings are left; every sentence passes the test of rule 1.
-- Each fact appears once; facts that other documents hold are links.
-- The text describes the final state, organised by decision; dropped options appear only under Alternatives
-  Considered.
-- Every rule ID has its meaning at its first mention, taken from the rule's text, with the right strength.
-- A newcomer can follow it: every name is said by what it is for, or linked; sentences are short.
 - No claim became broader or narrower when you shortened it, and no new claim crept in. Each version, date and
   number matches its source; a fact you know only from the conversation is confirmed with the user or named in your
   reply.
