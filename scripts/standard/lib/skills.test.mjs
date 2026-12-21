@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadSkillFiles, mergeSkillFiles } from './skill-files.mjs';
 import { checkSkill, loadSkills } from './skills.mjs';
 
 const KNOWN = {
@@ -60,4 +61,16 @@ test('the dev-standard skill hands documentation work to dev-standard-docs and l
   assert.ok(core.get('SKILL.md').includes('run the `dev-standard-docs` skill in update mode'));
   assert.ok(core.get('SKILL.md').includes('[review-method.md](review-method.md)'));
   assert.ok(core.get('review-method.md').startsWith('## How to review'));
+});
+
+test('dev-standard-docs hands ADR writing to dev-standard-adr, which ships its checker and the example of appendix D', async () => {
+  const skills = await loadSkills(fileURLToPath(new URL('../../../standard/skills/', import.meta.url)));
+  const marked = await loadSkillFiles(fileURLToPath(new URL('../../../docs/', import.meta.url)));
+  assert.deepEqual([...marked.errors, ...mergeSkillFiles(skills, marked.files)], []);
+  assert.ok(skills.get('dev-standard-docs').get('SKILL.md').includes('following the `dev-standard-adr` skill'));
+  const adr = skills.get('dev-standard-adr');
+  assert.ok(adr.has('scripts/check_adr.py'));
+  assert.ok(adr.get('SKILL.md').includes('python3 .agents/skills/dev-standard-adr/scripts/check_adr.py'));
+  assert.ok(adr.get('SKILL.md').includes('[adr-example.md](templates/adr-example.md)'));
+  assert.ok(adr.get('templates/adr-example.md').startsWith('# ADR-0003: PostgreSQL as the primary RDBMS\n'));
 });

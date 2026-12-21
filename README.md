@@ -82,13 +82,17 @@ reviews use the same format. Review notes that matter only for one stack's files
 `standard/review-notes/<stack>.md`; the release puts each at the top of that stack's instructions file, so a review
 reads them only when the change touches those files. `rules:validate` fails if either cites a rule ID or section number that does not exist.
 
-Each release attaches `dev-standard-agent-bundle.zip` (Copilot instruction files, the `dev-standard` and
-`dev-standard-docs` skills, `AGENTS.md` snippet, PR template, `rules.json`). The English rule list is at `/rules` on the site.
+Each release attaches `dev-standard-agent-bundle.zip` (Copilot instruction files, the `dev-standard`,
+`dev-standard-docs` and `dev-standard-adr` skills, `AGENTS.md` snippet, PR template, `rules.json`). The English rule list is at `/rules` on the site.
 
-Skills live in `standard/skills/<name>/` (`dev-standard`, `dev-standard-docs`) and go into the bundle unchanged;
+Skills live in `standard/skills/<name>/` (`dev-standard`, `dev-standard-docs`, `dev-standard-adr`) and go into the bundle unchanged;
 `rules:validate` checks their frontmatter, relative links, rule IDs, section numbers and links into the
 published site. `dev-standard-docs` carries the documentation methodology of appendix G
 (`docs/priedai/dokumentacijos-rengimo-metodika.md`) for agents, with templates and the `check-docs.py` link checker.
+`dev-standard-adr` says how an ADR reads: appendix D's template, as short as its example (the bundle adds the
+example to the skill), each point in one or two sentences, decisions and reasons instead of logs, each fact once,
+rule IDs with their meaning, plain language; its `check_adr.py` reports length, extra and missing
+sections (English or Lithuanian headings), long sentences and items, repeats and unexplained rule IDs.
 A code block in `docs/` preceded by `<!-- skill-file: <skill>/templates/<file> -->` is copied into that skill when the
 bundle is built, so the ADR and runbook templates in appendices D and F have one source.
 
@@ -161,7 +165,8 @@ Sync installs each skill of the bundle in `.agents/skills/<name>` with a `.claud
 skills a release dropped. Names starting with `dev-standard` in those two folders belong to sync; give your own
 skills other names. When the repository has no PR template, sync adds `.github/pull_request_template.md` from the
 release. After that the template belongs to the team, and sync leaves it alone. To document a repository, ask your agent to use the `dev-standard-docs` skill; check the docs
-with `python3 .agents/skills/dev-standard-docs/check-docs.py`.
+with `python3 .agents/skills/dev-standard-docs/check-docs.py`. To write or revise an ADR, ask it to use the
+`dev-standard-adr` skill.
 
 ## CI/CD and releases
 

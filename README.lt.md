@@ -81,13 +81,18 @@ vieno stack'o failams (DevOps profilių patikros), yra `standard/review-notes/<s
 įdedama į to stack'o instrukcijų failo pradžią, todėl peržiūra jas skaito tik tada, kai pakeitimas paliečia tuos failus.
 `rules:validate` nepraeina, jei kuriame nors iš jų nurodytas neegzistuojantis reikalavimo ID ar skyriaus numeris.
 
-Prie kiekvieno leidimo pridedamas `dev-standard-agent-bundle.zip` (Copilot instrukcijų failai, `dev-standard` ir
-`dev-standard-docs` skill, `AGENTS.md` fragmentas, `rules.json`). Angliškas reikalavimų sąrašas svetainėje – `/rules`.
+Prie kiekvieno leidimo pridedamas `dev-standard-agent-bundle.zip` (Copilot instrukcijų failai, `dev-standard`,
+`dev-standard-docs` ir `dev-standard-adr` skill, `AGENTS.md` fragmentas, `rules.json`). Angliškas reikalavimų sąrašas svetainėje – `/rules`.
 
-Skill laikomi `standard/skills/<pavadinimas>/` (`dev-standard`, `dev-standard-docs`) ir į paketą patenka
+Skill laikomi `standard/skills/<pavadinimas>/` (`dev-standard`, `dev-standard-docs`, `dev-standard-adr`) ir į paketą patenka
 nepakeisti; `rules:validate` tikrina jų antraštę (frontmatter), santykines nuorodas, reikalavimų ID, skyrių
 numerius ir nuorodas į svetainę. `dev-standard-docs` DI agentams perteikia G priedo dokumentacijos rengimo metodiką
 (`docs/priedai/dokumentacijos-rengimo-metodika.md`), kartu su šablonais ir nuorodų tikrintuvu `check-docs.py`.
+`dev-standard-adr` nurodo, kaip turi būti parašytas ADR: pagal D priedo šabloną, toks pat trumpas kaip jo pavyzdys
+(paketas pavyzdį prideda prie skill), kiekvienas punktas vienu ar dviem sakiniais, sprendimai ir jų priežastys vietoj
+žurnalų, kiekvienas faktas vieną kartą, reikalavimų ID su jų prasme, paprasta kalba; jo `check_adr.py` praneša apie
+ilgį, šablone nesančias ir trūkstamas dalis (ir lietuviškomis antraštėmis), ilgus sakinius ir punktus,
+pasikartojimus ir nepaaiškintus reikalavimų ID.
 Kodo blokas `docs/` kataloge, prieš kurį yra `<!-- skill-file: <skill>/templates/<failas> -->`, kuriant paketą
 nukopijuojamas į tą skill, todėl D ir F priedų ADR ir runbook šablonai turi vieną šaltinį.
 
